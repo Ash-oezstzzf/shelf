@@ -22,14 +22,7 @@ Built with **Ionic 9 + Angular 22** (standalone components, signals, zoneless ch
 - **Launcher shortcuts**: long-press the app icon for *Scan barcode* or *Add item*.
 - **Works offline.** Everything is stored on the device in IndexedDB. No account, no sync, no tracking.
 - **Light and dark themes**, following the system or chosen by hand.
-- **English and German**, following the device language or chosen in Settings. Switching re-renders at once, no reload; reminders are rescheduled in the new language.
 - **Accessible**: WCAG 2.1 AA checked with axe in the end-to-end tests, in both themes.
-
-**Auf Deutsch**
-
-| Vorrat | Statistik | Einstellungen |
-| --- | --- | --- |
-| ![Pantry list in German](docs/pantry-de.png) | ![Stats in German](docs/stats-de.png) | ![Settings with the language choice](docs/settings-de.png) |
 
 ## Case study: the decisions behind it
 
@@ -49,8 +42,6 @@ Built with **Ionic 9 + Angular 22** (standalone components, signals, zoneless ch
 
 **Dates are harder than they look.** Expiry works in calendar days, not timestamps, so "expires tomorrow" stays right across daylight-saving changes. Reminders get stable ids hashed from the item and day, so rescheduling replaces them instead of duplicating them. Android's limit on pending alarms is respected by capping how many are scheduled.
 
-**Two languages, checked by the compiler.** English and German live in one typed catalogue (`src/app/i18n/messages.ts`): German is declared as `Messages`, the type of the English object, so a missing or misspelt key fails the build. Plurals and word order are functions, not string concatenation. Templates read a signal, so switching language needs no reload, and `<html lang>` follows, so screen readers switch voice. German words are long; the overview tiles use `minmax(0, 1fr)` columns so they wrap instead of pushing the layout sideways.
-
 **Accessibility is tested, not hoped for.** Every end-to-end test runs axe against WCAG 2.1 AA in light and dark themes. The filter tiles are real toggle buttons (`aria-pressed`), the chart has a text description, keyboard focus and a table view, and the chart colours were checked for colour-blind separation and contrast.
 
 **Shipping without a store.** CI runs unit tests, the production build and the Playwright tests, then deploys the web demo and builds the APK. A tag creates a GitHub Release with the APK attached. Builds are signed with a shared, public debug key, so a new release installs over the old one and keeps your data.
@@ -68,8 +59,8 @@ src/app/
     backup.ts                 backup file format and validation
     native.ts                 typed bridge to ShelfNativePlugin (shortcuts, Save to…)
     notification.service.ts   schedules them with @capacitor/local-notifications
-    settings.service.ts       theme, language and reminder settings
-  i18n/                       typed English and German messages, language signal
+    settings.service.ts       theme and reminder settings
+  i18n/                       all UI text in one typed catalogue
   pages/                      pantry, item editor, stats, settings, tabs
   shared/scanner.component.ts camera barcode reader with a typed fallback
 ```

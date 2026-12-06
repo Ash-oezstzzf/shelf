@@ -27,7 +27,7 @@ export class SampleDataService {
     ];
     for (const item of items) await this.store.add(item);
 
-    // Outcome, quantity and day offset; names come from the current language, in the same order.
+    // Outcome, quantity and day offset; names come from the message catalogue, in the same order.
     const outcomes: [HistoryEntry['outcome'], number, number][] = [
       ['used', 1, -150], ['wasted', 2, -140], ['used', 2, -120], ['wasted', 1, -110],
       ['used', 6, -95], ['used', 1, -80], ['wasted', 1, -70], ['used', 4, -60],

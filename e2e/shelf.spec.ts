@@ -167,28 +167,3 @@ test('stats filter by period and by used or wasted', async ({ page }) => {
   await page.getByRole('button', { name: 'Show both' }).click();
   await expect(page.getByRole('heading', { name: 'Used vs wasted, last 12 months' })).toBeVisible();
 });
-
-test('switches to German and back without a reload', async ({ page }) => {
-  await page.goto('./tabs/settings');
-  await page.getByRole('radio', { name: 'Deutsch' }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-  await expect(page.getByRole('heading', { name: 'Einstellungen' })).toBeVisible();
-  await axe(page);
-  await page.getByRole('button', { name: 'Beispielartikel hinzufügen' }).click();
-  await page.getByRole('tab', { name: 'Vorrat' }).click();
-  await expect(page.getByRole('heading', { name: /Später/ })).toBeVisible();
-  await expect(page.getByText('Griechischer Joghurt')).toBeVisible();
-  await expect(page.getByText('Seit gestern abgelaufen')).toBeVisible();
-  await axe(page);
-  await page.getByRole('tab', { name: 'Statistik' }).click();
-  await expect(page.getByRole('heading', { name: 'Verbraucht und weggeworfen, letzte 6 Monate' })).toBeVisible();
-  await axe(page);
-
-  // The choice is remembered across visits.
-  await page.reload();
-  await expect(page.getByRole('tab', { name: 'Statistik' })).toBeVisible();
-  await page.getByRole('tab', { name: 'Einstellungen' }).click();
-  await page.getByRole('radio', { name: 'English' }).click();
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
-});

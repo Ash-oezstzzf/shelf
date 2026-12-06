@@ -40,8 +40,7 @@ export class ItemEditorPage implements OnInit {
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
-  private readonly i18n = inject(I18nService);
-  protected readonly m = this.i18n.m;
+  protected readonly m = inject(I18nService).m;
 
   protected readonly quick = QUICK;
   protected readonly scannerOpen = signal(false);
@@ -130,7 +129,7 @@ export class ItemEditorPage implements OnInit {
     if (!code) return;
     this.lookingUp.set(true);
     this.lookupMessage.set(this.m().editor.lookingUp);
-    const result: LookupResult = await this.lookupService.lookup(code, this.i18n.lang());
+    const result: LookupResult = await this.lookupService.lookup(code);
     this.lookingUp.set(false);
     switch (result.kind) {
       case 'found':

@@ -42,9 +42,4 @@ describe('Open Food Facts nutrition facts', () => {
     expect(r.kind === 'found' && r.product.nutriScore).toBeUndefined();
     expect(r.kind === 'found' && r.product.allergens).toBeUndefined();
   });
-
-  it('prefers the German name when the app is in German', () => {
-    const r = parseOffResponse('1', { status: 1, product: { product_name: 'Lait', product_name_en: 'Milk', product_name_de: 'Milch' } }, 'de');
-    expect(r.kind === 'found' && r.product.name).toBe('Milch');
-  });
 });

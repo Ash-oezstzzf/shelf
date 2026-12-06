@@ -1,7 +1,0 @@
-<?xml version='1.0' encoding='utf-8'?>
-<resources>
-    <string name="shortcut_scan_short">Barcode scannen</string>
-    <string name="shortcut_scan_long">Barcode scannen und Artikel hinzufügen</string>
-    <string name="shortcut_add_short">Artikel hinzufügen</string>
-    <string name="shortcut_add_long">Artikel von Hand hinzufügen</string>
-</resources>

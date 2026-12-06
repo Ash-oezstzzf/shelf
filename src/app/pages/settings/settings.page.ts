@@ -5,13 +5,13 @@ import {
   IonRadio, IonRadioGroup, IonTitle, IonToggle, IonToolbar, ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { colorPaletteOutline, informationCircleOutline, languageOutline, notificationsOutline, serverOutline } from 'ionicons/icons';
+import { colorPaletteOutline, informationCircleOutline, notificationsOutline, serverOutline } from 'ionicons/icons';
 import { backupFileName, makeBackup, parseBackup } from '../../core/backup';
 import { ShelfNative } from '../../core/native';
 import { NotificationService } from '../../core/notification.service';
 import { PantryStore } from '../../core/pantry.store';
 import { SampleDataService } from '../../core/sample-data.service';
-import { LanguageChoice, SettingsService, ThemeChoice } from '../../core/settings.service';
+import { SettingsService, ThemeChoice } from '../../core/settings.service';
 import { I18nService } from '../../i18n/i18n.service';
 
 @Component({
@@ -30,7 +30,6 @@ export class SettingsPage implements OnInit {
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
   protected readonly m = inject(I18nService).m;
-  protected readonly languages: LanguageChoice[] = ['system', 'en', 'de'];
   protected readonly themes: ThemeChoice[] = ['system', 'light', 'dark'];
 
   protected readonly dayOptions = [7, 3, 1, 0];
@@ -39,7 +38,7 @@ export class SettingsPage implements OnInit {
   private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('restoreFile');
 
   constructor() {
-    addIcons({ languageOutline, colorPaletteOutline, notificationsOutline, serverOutline, informationCircleOutline });
+    addIcons({ colorPaletteOutline, notificationsOutline, serverOutline, informationCircleOutline });
   }
 
   ngOnInit(): void {
@@ -50,11 +49,6 @@ export class SettingsPage implements OnInit {
     this.settings.update({ theme });
   }
 
-  protected async setLanguage(language: LanguageChoice): Promise<void> {
-    this.settings.update({ language });
-    // Pending reminders were written in the old language.
-    await this.resync();
-  }
 
   protected async setReminders(on: boolean): Promise<void> {
     if (on && this.notifications.support === 'native' && (await this.notifications.checkPermission()) !== 'granted') {

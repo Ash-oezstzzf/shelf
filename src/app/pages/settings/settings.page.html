@@ -6,17 +6,6 @@
 
 <ion-content>
   <div class="page-wrap narrow">
-  <section class="card section pink" aria-labelledby="language-title">
-    <h2 id="language-title" class="section-title"><span class="chip" aria-hidden="true"><ion-icon name="language-outline" /></span>{{ m().settings.language }}</h2>
-    <ion-radio-group [value]="settings.settings().language" (ionChange)="setLanguage($event.detail.value)" aria-labelledby="language-title">
-      <div>
-        @for (l of languages; track l) {
-          <ion-item><ion-radio [value]="l" [attr.lang]="l === 'system' ? null : l">{{ m().settings.languages[l] }}</ion-radio></ion-item>
-        }
-      </div>
-    </ion-radio-group>
-  </section>
-
   <section class="card section violet" aria-labelledby="theme-title">
     <h2 id="theme-title" class="section-title"><span class="chip" aria-hidden="true"><ion-icon name="color-palette-outline" /></span>{{ m().settings.theme }}</h2>
     <ion-radio-group [value]="settings.settings().theme" (ionChange)="setTheme($event.detail.value)" aria-labelledby="theme-title">
