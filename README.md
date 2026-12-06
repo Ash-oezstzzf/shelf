@@ -66,7 +66,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 1. Download `shelf-vX.Y.Z-debug.apk` from [Releases](https://github.com/Ash-oezstzzf/shelf/releases) on your phone.
 2. Open it and allow installing from that source when Android asks.
 
-It is a debug build, signed with a debug key, and not in the Play Store.
+It is a debug build, signed with the debug key in `android/app/shelf-debug.keystore` (so newer releases install over older ones from v0.1.2 on), and not in the Play Store.
 
 ## CI
 
