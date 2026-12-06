@@ -5,6 +5,12 @@ test.skip(!process.env['SCREENSHOTS'], 'only when SCREENSHOTS=1');
 
 test('README screenshots', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 800 });
+  await page.goto('./tabs/pantry');
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: 'docs/empty.png' });
+  await page.setViewportSize({ width: 965, height: 434 });
+  await page.screenshot({ path: 'docs/empty-landscape.png' });
+  await page.setViewportSize({ width: 390, height: 800 });
   await page.goto('./tabs/settings');
   await page.getByRole('button', { name: 'Add sample items' }).click();
   await page.getByRole('tab', { name: 'Pantry' }).click();
@@ -33,4 +39,11 @@ test('README screenshots', async ({ page }) => {
   await page.getByRole('tab', { name: 'Stats' }).click();
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'docs/stats-dark.png' });
+  await page.getByRole('tab', { name: 'Pantry' }).click();
+  await page.setViewportSize({ width: 965, height: 434 });
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'docs/pantry-landscape-dark.png' });
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: 'docs/settings-landscape-dark.png' });
 });

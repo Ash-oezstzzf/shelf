@@ -5,22 +5,23 @@
 </ion-header>
 
 <ion-content class="ion-padding">
+  <div class="page-wrap layout">
   <section class="tiles" aria-label="All-time totals">
-    <div class="tile">
+    <div class="tile used">
       <span class="tile-value">{{ store.totals().used }}</span>
       <span class="tile-label"><span class="swatch used" aria-hidden="true"></span>Used</span>
     </div>
-    <div class="tile">
+    <div class="tile wasted">
       <span class="tile-value">{{ store.totals().wasted }}</span>
       <span class="tile-label"><span class="swatch wasted" aria-hidden="true"></span>Wasted</span>
     </div>
-    <div class="tile">
+    <div class="tile rate">
       <span class="tile-value">{{ wasteRate() === null ? '–' : wasteRate() + '%' }}</span>
       <span class="tile-label">Waste rate</span>
     </div>
   </section>
 
-  <section class="chart-card" aria-labelledby="chart-title">
+  <section class="chart-card card" aria-labelledby="chart-title">
     <h2 id="chart-title" class="section-title">Used vs wasted, last 6 months</h2>
     <p class="subtitle">Items counted by quantity.</p>
 
@@ -78,7 +79,7 @@
   </section>
 
   @if (store.history().length) {
-    <section aria-labelledby="recent-title">
+    <section class="recent-card card" aria-labelledby="recent-title">
       <h2 id="recent-title" class="section-title">Recent</h2>
       <ul class="recent">
         @for (h of store.history().slice(-8).reverse(); track h.id) {
@@ -91,4 +92,5 @@
       </ul>
     </section>
   }
+  </div>
 </ion-content>

@@ -8,6 +8,7 @@
 </ion-header>
 
 <ion-content class="ion-padding-vertical">
+  <div class="page-wrap narrow">
   <form [formGroup]="form" (ngSubmit)="save()" novalidate>
     <div class="ion-padding-horizontal">
       <ion-button expand="block" fill="outline" type="button" (click)="scannerOpen.set(true)">
@@ -17,7 +18,7 @@
       <p class="lookup" role="status" aria-live="polite">@if (lookingUp()) {<ion-spinner name="dots" aria-hidden="true" />}{{ lookupMessage() }}</p>
     </div>
 
-    <ion-list lines="full">
+    <ion-list lines="full" [inset]="true">
       <ion-item>
         @if (imageUrl()) {
           <ion-thumbnail slot="start"><img [src]="imageUrl()" alt="" /></ion-thumbnail>
@@ -77,6 +78,8 @@
       <ion-button color="medium" fill="clear" expand="block" (click)="remove()">Delete without counting</ion-button>
     </section>
   }
+
+  </div>
 
   <ion-modal [isOpen]="scannerOpen()" (didDismiss)="scannerOpen.set(false)" aria-label="Scan a barcode">
     <ng-template>

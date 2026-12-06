@@ -19,6 +19,17 @@
   --shelf-series-used: #257de0;
   --shelf-series-wasted: #eb6311;
   --shelf-ink-2: #5c5c5c;
+
+  /* Surfaces: a soft green-tinted page behind white cards, and a green header. */
+  --ion-background-color: #eef3ee;
+  --ion-background-color-rgb: 238, 243, 238;
+  --ion-item-background: #ffffff;
+  --ion-card-background: #ffffff;
+  --shelf-card: #ffffff;
+  --shelf-bar: linear-gradient(120deg, #155a30 0%, #1b6e3a 55%, #23805a 100%);
+  --shelf-bar-ink: #ffffff;
+  --ion-tab-bar-background: #ffffff;
+  --shelf-soft: rgba(27, 110, 58, 0.09);
 }
 
 :root.ion-palette-dark {
@@ -32,6 +43,17 @@
   --shelf-series-used: #338ced;
   --shelf-series-wasted: #e76624;
   --shelf-ink-2: #b0b0b0;
+
+  --ion-background-color: #0d1310;
+  --ion-background-color-rgb: 13, 19, 16;
+  --ion-item-background: #18211c;
+  --ion-card-background: #18211c;
+  --ion-toolbar-background: #10261a;
+  --shelf-card: #18211c;
+  --shelf-bar: linear-gradient(120deg, #0f2a1b 0%, #143823 60%, #17402f 100%);
+  --shelf-bar-ink: #ffffff;
+  --ion-tab-bar-background: #121a15;
+  --shelf-soft: rgba(116, 212, 148, 0.1);
 }
 
 .visually-hidden {
@@ -56,4 +78,54 @@
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* Green header bar on every page */
+ion-header ion-toolbar {
+  --background: var(--shelf-bar);
+  --color: var(--shelf-bar-ink);
+  --border-width: 0;
+}
+
+ion-header ion-toolbar ion-button,
+ion-header ion-toolbar ion-back-button {
+  --color: var(--shelf-bar-ink);
+}
+
+ion-header.header-md {
+  box-shadow: 0 2px 10px rgb(0 0 0 / 18%);
+}
+
+/* Inset lists read as cards */
+ion-list.list-inset {
+  border-radius: 16px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+ion-tab-bar {
+  --border: 0;
+  box-shadow: 0 -1px 8px rgb(0 0 0 / 8%);
+}
+
+ion-tab-button {
+  --color-selected: var(--ion-color-primary);
+}
+
+ion-tab-button.tab-selected ion-icon {
+  background: var(--shelf-soft);
+  border-radius: 999px;
+  padding: 2px 18px;
+  box-sizing: content-box;
+}
+
+/* Shared card for page sections */
+.card {
+  background: var(--shelf-card);
+  border-radius: 18px;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
+}
+
+.page-wrap {
+  max-width: 1100px;
+  margin: 0 auto;
 }

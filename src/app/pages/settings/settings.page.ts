@@ -1,8 +1,10 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import {
-  AlertController, IonButton, IonCheckbox, IonContent, IonHeader, IonItem, IonList,
+  AlertController, IonButton, IonIcon, IonCheckbox, IonContent, IonHeader, IonItem, IonList,
   IonRadio, IonRadioGroup, IonTitle, IonToggle, IonToolbar, ToastController,
 } from '@ionic/angular';
+import { addIcons } from 'ionicons';
+import { colorPaletteOutline, informationCircleOutline, notificationsOutline, serverOutline } from 'ionicons/icons';
 import { NotificationService } from '../../core/notification.service';
 import { PantryStore } from '../../core/pantry.store';
 import { SampleDataService } from '../../core/sample-data.service';
@@ -11,7 +13,7 @@ import { SettingsService, ThemeChoice } from '../../core/settings.service';
 @Component({
   selector: 'app-settings',
   imports: [
-    IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonRadioGroup, IonRadio, IonToggle, IonCheckbox, IonButton,
+    IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonRadioGroup, IonRadio, IonToggle, IonCheckbox, IonButton, IonIcon,
   ],
   templateUrl: './settings.page.html',
   styleUrl: './settings.page.scss',
@@ -26,6 +28,10 @@ export class SettingsPage implements OnInit {
 
   protected readonly dayOptions = [7, 3, 1, 0];
   protected readonly scheduled = signal<number | null>(null);
+
+  constructor() {
+    addIcons({ colorPaletteOutline, notificationsOutline, serverOutline, informationCircleOutline });
+  }
 
   ngOnInit(): void {
     void this.notifications.checkPermission();

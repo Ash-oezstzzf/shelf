@@ -1,6 +1,11 @@
 <ion-header>
   <ion-toolbar>
-    <ion-title><h1 class="page-title">Pantry</h1></ion-title>
+    <ion-title>
+      <span class="brand">
+        <img src="icon.svg" alt="" width="28" height="28" />
+        <h1 class="page-title">Pantry</h1>
+      </span>
+    </ion-title>
     <ion-buttons slot="end">
       <ion-button (click)="scan()" aria-label="Scan a barcode to add an item">
         <ion-icon slot="icon-only" name="barcode-outline" aria-hidden="true" />
@@ -10,52 +15,117 @@
 </ion-header>
 
 <ion-content>
-  @if (store.loaded()) {
-    @if (store.view().length === 0) {
-      <div class="empty ion-padding">
-        <h2>Your shelf is empty</h2>
-        <p>Add what you bought with a barcode scan or by hand. Shelf sorts it by what expires first and reminds you before it goes off.</p>
-        <ion-button routerLink="/item/new">Add an item</ion-button>
-        <ion-button fill="outline" (click)="scan()">Scan a barcode</ion-button>
-        <ion-button fill="clear" (click)="addSamples()">Try with sample items</ion-button>
-      </div>
-    } @else {
-      <p class="summary ion-padding-horizontal" role="status">{{ summary() }}</p>
-      @for (group of store.groups(); track group.key) {
-        <section [attr.aria-labelledby]="'group-' + group.key">
-          <h2 [id]="'group-' + group.key" class="group-title ion-padding-horizontal" [class]="group.key">
-            {{ group.title }} ({{ group.items.length }})
-          </h2>
-          <ion-list>
-            @for (item of group.items; track item.id) {
-              <ion-item-sliding #sliding>
-                <ion-item [routerLink]="['/item', item.id]" detail="false" button>
-                  <ion-label>
-                    <h3>{{ item.name }}</h3>
-                    <p>
-                      @if (item.brand) { {{ item.brand }} · }
-                      Qty {{ item.quantity }}
-                    </p>
-                  </ion-label>
-                  <ion-badge slot="end" [color]="badgeColor(item)" class="expiry">
-                    <ion-icon [name]="icon(item)" aria-hidden="true" />
-                    {{ label(item) }}
-                  </ion-badge>
-                </ion-item>
-                <ion-item-options side="end">
-                  <ion-item-option color="primary" (click)="consume(item, 'used', sliding)">Used</ion-item-option>
-                  <ion-item-option color="danger" (click)="consume(item, 'wasted', sliding)">Wasted</ion-item-option>
-                </ion-item-options>
-              </ion-item-sliding>
-            }
-          </ion-list>
+  <div class="wrap">
+    @if (store.loaded()) {
+      @if (store.view().length === 0) {
+        <div class="empty ion-padding">
+          <svg class="art" viewBox="0 0 240 140" aria-hidden="true">
+            <rect x="20" y="112" width="200" height="8" rx="4" class="shelf-board" />
+            <rect x="40" y="58" width="44" height="54" rx="8" class="jar a" />
+            <rect x="46" y="48" width="32" height="12" rx="3" class="lid" />
+            <rect x="48" y="74" width="28" height="14" rx="3" class="label" />
+            <rect x="98" y="78" width="56" height="34" rx="8" class="jar b" />
+            <rect x="104" y="70" width="44" height="9" rx="3" class="lid" />
+            <rect x="110" y="88" width="32" height="10" rx="3" class="label" />
+            <rect x="168" y="40" width="30" height="72" rx="10" class="jar c" />
+            <rect x="174" y="30" width="18" height="12" rx="3" class="lid" />
+            <rect x="173" y="64" width="20" height="18" rx="3" class="label" />
+          </svg>
+          <h2>Your shelf is empty</h2>
+          <p class="lead">Keep track of what you bought and use it before it goes off.</p>
+
+          <ol class="steps">
+            <li>
+              <ion-icon name="barcode-outline" aria-hidden="true" />
+              <span><strong>Scan or type</strong> what you bought. Names come from Open Food Facts.</span>
+            </li>
+            <li>
+              <ion-icon name="calendar-outline" aria-hidden="true" />
+              <span><strong>Set the expiry date</strong> with one tap, from 3 days to 6 months.</span>
+            </li>
+            <li>
+              <ion-icon name="notifications-outline" aria-hidden="true" />
+              <span><strong>Get reminded</strong> before it expires, and see what you saved.</span>
+            </li>
+          </ol>
+
+          <div class="actions">
+            <ion-button routerLink="/item/new">Add an item</ion-button>
+            <ion-button fill="outline" (click)="scan()">Scan a barcode</ion-button>
+          </div>
+          <ion-button fill="clear" (click)="addSamples()">Try with sample items</ion-button>
+        </div>
+      } @else {
+        <div class="columns">
+        <section class="hero card" aria-labelledby="hero-title">
+          <p class="date">{{ todayLabel() }}</p>
+          <h2 id="hero-title" class="headline">{{ headline() }}</h2>
+          <p class="visually-hidden" role="status">{{ summary() }}</p>
+          <ul class="tiles">
+            <li class="tile expired">
+              <ion-icon name="alert-circle" aria-hidden="true" />
+              <span class="n">{{ counts().expired }}</span>
+              <span class="t">Expired</span>
+            </li>
+            <li class="tile soon">
+              <ion-icon name="time" aria-hidden="true" />
+              <span class="n">{{ counts().soon }}</span>
+              <span class="t">Use soon</span>
+            </li>
+            <li class="tile ok">
+              <ion-icon name="checkmark-circle" aria-hidden="true" />
+              <span class="n">{{ counts().ok }}</span>
+              <span class="t">Later</span>
+            </li>
+          </ul>
         </section>
+
+        <div class="main">
+        @for (group of store.groups(); track group.key) {
+          <section [attr.aria-labelledby]="'group-' + group.key">
+            <h2 [id]="'group-' + group.key" class="group-title ion-padding-horizontal" [class]="group.key">
+              {{ group.title }} ({{ group.items.length }})
+            </h2>
+            <ion-list [inset]="true">
+              @for (item of group.items; track item.id) {
+                <ion-item-sliding #sliding>
+                  <ion-item [routerLink]="['/item', item.id]" detail="false" button>
+                    <div slot="start" class="avatar" [class]="item.status" aria-hidden="true">
+                      @if (item.imageUrl) {
+                        <img [src]="item.imageUrl" alt="" />
+                      } @else {
+                        {{ initial(item.name) }}
+                      }
+                    </div>
+                    <ion-label>
+                      <h3>{{ item.name }}</h3>
+                      <p>
+                        @if (item.brand) { {{ item.brand }} · }
+                        Qty {{ item.quantity }}
+                      </p>
+                    </ion-label>
+                    <ion-badge slot="end" [color]="badgeColor(item)" class="expiry">
+                      <ion-icon [name]="icon(item)" aria-hidden="true" />
+                      {{ label(item) }}
+                    </ion-badge>
+                  </ion-item>
+                  <ion-item-options side="end">
+                    <ion-item-option color="primary" (click)="consume(item, 'used', sliding)">Used</ion-item-option>
+                    <ion-item-option color="danger" (click)="consume(item, 'wasted', sliding)">Wasted</ion-item-option>
+                  </ion-item-options>
+                </ion-item-sliding>
+              }
+            </ion-list>
+          </section>
+        }
+        </div>
+        <p class="hint ion-padding">
+          <ion-text>Swipe an item left to mark it used or wasted, or open it for all options.</ion-text>
+        </p>
+        </div>
       }
-      <p class="hint ion-padding">
-        <ion-text>Swipe an item left to mark it used or wasted, or open it for all options.</ion-text>
-      </p>
     }
-  }
+  </div>
 
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
     <ion-fab-button routerLink="/item/new" aria-label="Add an item">

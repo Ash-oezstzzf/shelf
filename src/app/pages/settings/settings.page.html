@@ -5,8 +5,9 @@
 </ion-header>
 
 <ion-content>
-  <section aria-labelledby="theme-title">
-    <h2 id="theme-title" class="section-title">Theme</h2>
+  <div class="page-wrap narrow">
+  <section class="card section violet" aria-labelledby="theme-title">
+    <h2 id="theme-title" class="section-title"><span class="chip" aria-hidden="true"><ion-icon name="color-palette-outline" /></span>Theme</h2>
     <ion-radio-group [value]="settings.settings().theme" (ionChange)="setTheme($event.detail.value)" aria-labelledby="theme-title">
       <div>
         <ion-item><ion-radio value="system">Match my device</ion-radio></ion-item>
@@ -16,8 +17,8 @@
     </ion-radio-group>
   </section>
 
-  <section aria-labelledby="reminders-title">
-    <h2 id="reminders-title" class="section-title">Expiry reminders</h2>
+  <section class="card section amber" aria-labelledby="reminders-title">
+    <h2 id="reminders-title" class="section-title"><span class="chip" aria-hidden="true"><ion-icon name="notifications-outline" /></span>Expiry reminders</h2>
     @if (notifications.support === 'native') {
       <ion-list>
         <ion-item>
@@ -53,8 +54,8 @@
     }
   </section>
 
-  <section aria-labelledby="data-title">
-    <h2 id="data-title" class="section-title">Data</h2>
+  <section class="card section blue" aria-labelledby="data-title">
+    <h2 id="data-title" class="section-title"><span class="chip" aria-hidden="true"><ion-icon name="server-outline" /></span>Data</h2>
     <p class="note ion-padding-horizontal">Everything stays on this device. There is no account and nothing is uploaded.</p>
     <div class="ion-padding-horizontal buttons">
       <ion-button fill="outline" (click)="addSamples()">Add sample items</ion-button>
@@ -62,11 +63,12 @@
     </div>
   </section>
 
-  <section aria-labelledby="about-title" class="about ion-padding-horizontal">
-    <h2 id="about-title" class="section-title flush">About</h2>
+  <section class="card section green about" aria-labelledby="about-title">
+    <h2 id="about-title" class="section-title flush"><span class="chip" aria-hidden="true"><ion-icon name="information-circle-outline" /></span>About</h2>
     <p>Shelf is open source. Product names come from
       <a href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>,
       open data under the Open Database License.</p>
     <p>Barcode reading uses ZXing.</p>
   </section>
+  </div>
 </ion-content>

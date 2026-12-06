@@ -6,8 +6,8 @@ import {
   ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { add, alertCircle, barcodeOutline, checkmarkCircle, time, trashOutline } from 'ionicons/icons';
-import { expiryLabel } from '../../core/dates';
+import { add, alertCircle, barcodeOutline, calendarOutline, checkmarkCircle, notificationsOutline, time } from 'ionicons/icons';
+import { expiryLabel, parseIsoDay } from '../../core/dates';
 import { Outcome } from '../../core/models';
 import { ItemView, PantryStore } from '../../core/pantry.store';
 import { SampleDataService } from '../../core/sample-data.service';
@@ -37,8 +37,30 @@ export class PantryPage {
     return parts.join(' · ');
   });
 
+  protected readonly counts = computed(() => {
+    const c = { expired: 0, soon: 0, ok: 0 };
+    for (const i of this.store.view()) c[i.status]++;
+    return c;
+  });
+
+  protected readonly headline = computed(() => {
+    const { expired, soon } = this.counts();
+    if (expired && soon) return `${expired} expired, ${soon} to use soon`;
+    if (expired) return expired === 1 ? '1 item has expired' : `${expired} items have expired`;
+    if (soon) return soon === 1 ? '1 item to use soon' : `${soon} items to use soon`;
+    return 'Nothing expires in the next few days';
+  });
+
+  protected readonly todayLabel = computed(() =>
+    new Intl.DateTimeFormat('en', { weekday: 'long', day: 'numeric', month: 'long' }).format(parseIsoDay(this.store.today())),
+  );
+
   constructor() {
-    addIcons({ add, barcodeOutline, alertCircle, time, checkmarkCircle, trashOutline });
+    addIcons({ add, barcodeOutline, alertCircle, time, checkmarkCircle, calendarOutline, notificationsOutline });
+  }
+
+  protected initial(name: string): string {
+    return name.trim().charAt(0).toUpperCase() || '?';
   }
 
   protected label(item: ItemView): string {
