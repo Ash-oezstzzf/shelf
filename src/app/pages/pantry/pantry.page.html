@@ -61,27 +61,28 @@
           <p class="date">{{ todayLabel() }}</p>
           <h2 id="hero-title" class="headline">{{ headline() }}</h2>
           <p class="visually-hidden" role="status">{{ summary() }}</p>
-          <ul class="tiles">
-            <li class="tile expired">
-              <ion-icon name="alert-circle" aria-hidden="true" />
-              <span class="n">{{ counts().expired }}</span>
-              <span class="t">Expired</span>
-            </li>
-            <li class="tile soon">
-              <ion-icon name="time" aria-hidden="true" />
-              <span class="n">{{ counts().soon }}</span>
-              <span class="t">Use soon</span>
-            </li>
-            <li class="tile ok">
-              <ion-icon name="checkmark-circle" aria-hidden="true" />
-              <span class="n">{{ counts().ok }}</span>
-              <span class="t">Later</span>
-            </li>
-          </ul>
+          <div class="tiles" role="group" aria-label="Filter by expiry">
+            @for (t of tiles; track t.key) {
+              <button type="button" class="tile" [class]="t.key" [class.active]="filter() === t.key"
+                [attr.aria-pressed]="filter() === t.key" [disabled]="counts()[t.key] === 0" (click)="toggleFilter(t.key)">
+                <ion-icon [name]="t.icon" aria-hidden="true" />
+                <span class="n">{{ counts()[t.key] }}</span>
+                <span class="t">{{ t.label }}</span>
+              </button>
+            }
+          </div>
+          <p class="filter-note" aria-live="polite">
+            @if (filter(); as f) {
+              Showing only {{ labelFor(f) }}.
+              <button type="button" class="show-all" (click)="filter.set(null)">Show all</button>
+            } @else {
+              Tap a count to show only those items.
+            }
+          </p>
         </section>
 
         <div class="main">
-        @for (group of store.groups(); track group.key) {
+        @for (group of visibleGroups(); track group.key) {
           <section [attr.aria-labelledby]="'group-' + group.key">
             <h2 [id]="'group-' + group.key" class="group-title ion-padding-horizontal" [class]="group.key">
               {{ group.title }} ({{ group.items.length }})

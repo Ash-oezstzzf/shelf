@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import {
   IonBadge, IonButton, IonButtons, IonContent, IonFab, IonFabButton, IonHeader, IonIcon, IonItem,
@@ -7,7 +7,7 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { add, alertCircle, barcodeOutline, calendarOutline, checkmarkCircle, notificationsOutline, time } from 'ionicons/icons';
-import { expiryLabel, parseIsoDay } from '../../core/dates';
+import { ExpiryStatus, expiryLabel, parseIsoDay } from '../../core/dates';
 import { Outcome } from '../../core/models';
 import { ItemView, PantryStore } from '../../core/pantry.store';
 import { SampleDataService } from '../../core/sample-data.service';
@@ -37,6 +37,20 @@ export class PantryPage {
     return parts.join(' · ');
   });
 
+  protected readonly tiles: { key: ExpiryStatus; label: string; icon: string }[] = [
+    { key: 'expired', label: 'Expired', icon: 'alert-circle' },
+    { key: 'soon', label: 'Use soon', icon: 'time' },
+    { key: 'ok', label: 'Later', icon: 'checkmark-circle' },
+  ];
+
+  /** Which expiry group the list is narrowed to; null shows everything. */
+  protected readonly filter = signal<ExpiryStatus | null>(null);
+
+  protected readonly visibleGroups = computed(() => {
+    const f = this.filter();
+    return f ? this.store.groups().filter((g) => g.key === f) : this.store.groups();
+  });
+
   protected readonly counts = computed(() => {
     const c = { expired: 0, soon: 0, ok: 0 };
     for (const i of this.store.view()) c[i.status]++;
@@ -56,7 +70,20 @@ export class PantryPage {
   );
 
   constructor() {
+    // Clear the filter when its group empties, so the list never looks wrongly empty.
+    effect(() => {
+      const f = this.filter();
+      if (f && this.counts()[f] === 0) this.filter.set(null);
+    });
     addIcons({ add, barcodeOutline, alertCircle, time, checkmarkCircle, calendarOutline, notificationsOutline });
+  }
+
+  protected toggleFilter(key: ExpiryStatus): void {
+    this.filter.update((f) => (f === key ? null : key));
+  }
+
+  protected labelFor(key: ExpiryStatus): string {
+    return { expired: 'expired items', soon: 'items to use soon', ok: 'items for later' }[key];
   }
 
   protected initial(name: string): string {

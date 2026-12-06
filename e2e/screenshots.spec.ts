@@ -16,6 +16,10 @@ test('README screenshots', async ({ page }) => {
   await page.getByRole('tab', { name: 'Pantry' }).click();
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'docs/pantry.png' });
+  await page.getByRole('button', { name: /Use soon/ }).first().click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'docs/pantry-filtered.png' });
+  await page.getByRole('button', { name: 'Show all' }).click();
 
   await page.locator('ion-item').filter({ hasText: 'Whole milk' }).click();
   await page.waitForTimeout(800);

@@ -87,3 +87,28 @@ test('dark theme and settings are accessible', async ({ page }) => {
   await expect(page.locator('svg .group')).toHaveCount(6);
   await axe(page);
 });
+
+test('the overview counts filter the list', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Try with sample items' }).click();
+  const filters = page.getByRole('group', { name: 'Filter by expiry' });
+  const soon = filters.getByRole('button', { name: /Use soon/ });
+  await soon.click();
+  await expect(soon).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: /Use soon \(2\)/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Expired \(/ })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /Later \(/ })).toHaveCount(0);
+  await axe(page);
+
+  await filters.getByRole('button', { name: /Later/ }).click();
+  await expect(page.getByRole('heading', { name: /Later \(4\)/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Use soon \(/ })).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Show all' }).click();
+  await expect(page.getByRole('heading', { name: /Expired \(1\)/ })).toBeVisible();
+  await expect(page.getByRole('heading', { name: /Later \(4\)/ })).toBeVisible();
+
+  await filters.getByRole('button', { name: /Expired/ }).click();
+  await filters.getByRole('button', { name: /Expired/ }).click();
+  await expect(filters.getByRole('button', { name: /Expired/ })).toHaveAttribute('aria-pressed', 'false');
+});

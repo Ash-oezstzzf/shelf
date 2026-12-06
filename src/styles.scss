@@ -7,53 +7,53 @@
 @import '@ionic/angular/css/display.css';
 @import '@ionic/angular/css/palettes/dark.class.css';
 
-/* Shelf green. Checked for WCAG AA against white text (light) and black text (dark). */
+/* Shelf violet. Checked for WCAG AA against white text (light) and black text (dark). */
 :root {
-  --ion-color-primary: #1b6e3a;
-  --ion-color-primary-rgb: 27, 110, 58;
+  --ion-color-primary: #7c3aed;
+  --ion-color-primary-rgb: 124, 58, 237;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #186133;
-  --ion-color-primary-tint: #327d4e;
+  --ion-color-primary-shade: #6d28d9;
+  --ion-color-primary-tint: #8b5cf6;
 
   --shelf-series-used: #257de0;
   --shelf-series-wasted: #eb6311;
   --shelf-ink-2: #5c5c5c;
 
   /* Surfaces: a soft green-tinted page behind white cards, and a green header. */
-  --ion-background-color: #eef3ee;
-  --ion-background-color-rgb: 238, 243, 238;
+  --ion-background-color: #f5f2ff;
+  --ion-background-color-rgb: 245, 242, 255;
   --ion-item-background: #ffffff;
   --ion-card-background: #ffffff;
   --shelf-card: #ffffff;
-  --shelf-bar: linear-gradient(120deg, #155a30 0%, #1b6e3a 55%, #23805a 100%);
+  --shelf-bar: linear-gradient(115deg, #6d28d9 0%, #c026d3 55%, #e11d48 100%);
   --shelf-bar-ink: #ffffff;
   --ion-tab-bar-background: #ffffff;
-  --shelf-soft: rgba(27, 110, 58, 0.09);
+  --shelf-soft: rgba(124, 58, 237, 0.12);
 }
 
 :root.ion-palette-dark {
-  --ion-color-primary: #74d494;
-  --ion-color-primary-rgb: 116, 212, 148;
+  --ion-color-primary: #c4b5fd;
+  --ion-color-primary-rgb: 196, 181, 253;
   --ion-color-primary-contrast: #000000;
   --ion-color-primary-contrast-rgb: 0, 0, 0;
-  --ion-color-primary-shade: #66bb82;
-  --ion-color-primary-tint: #82d89f;
+  --ion-color-primary-shade: #ac9fdf;
+  --ion-color-primary-tint: #cabcfd;
 
   --shelf-series-used: #338ced;
   --shelf-series-wasted: #e76624;
   --shelf-ink-2: #b0b0b0;
 
-  --ion-background-color: #0d1310;
-  --ion-background-color-rgb: 13, 19, 16;
-  --ion-item-background: #18211c;
-  --ion-card-background: #18211c;
-  --ion-toolbar-background: #10261a;
-  --shelf-card: #18211c;
-  --shelf-bar: linear-gradient(120deg, #0f2a1b 0%, #143823 60%, #17402f 100%);
+  --ion-background-color: #110d1c;
+  --ion-background-color-rgb: 17, 13, 28;
+  --ion-item-background: #1d1830;
+  --ion-card-background: #1d1830;
+  --ion-toolbar-background: #2a1257;
+  --shelf-card: #1d1830;
+  --shelf-bar: linear-gradient(115deg, #3b1286 0%, #701a75 55%, #881337 100%);
   --shelf-bar-ink: #ffffff;
-  --ion-tab-bar-background: #121a15;
-  --shelf-soft: rgba(116, 212, 148, 0.1);
+  --ion-tab-bar-background: #171327;
+  --shelf-soft: rgba(196, 181, 253, 0.14);
 }
 
 .visually-hidden {
