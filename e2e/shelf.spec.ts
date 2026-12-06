@@ -112,3 +112,27 @@ test('the overview counts filter the list', async ({ page }) => {
   await filters.getByRole('button', { name: /Expired/ }).click();
   await expect(filters.getByRole('button', { name: /Expired/ })).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('stats filter by period and by used or wasted', async ({ page }) => {
+  await page.goto('./tabs/settings');
+  await page.getByRole('button', { name: 'Add sample items' }).click();
+  await page.getByRole('tab', { name: 'Stats' }).click();
+  await expect(page.getByRole('heading', { name: 'Used vs wasted, last 6 months' })).toBeVisible();
+
+  await page.getByRole('group', { name: 'Period' }).getByRole('button', { name: '3 months' }).click();
+  await expect(page.getByRole('heading', { name: 'Used vs wasted, last 3 months' })).toBeVisible();
+  await expect(page.locator('svg .group')).toHaveCount(3);
+
+  const wasted = page.getByRole('group', { name: 'Show used or wasted' }).getByRole('button', { name: /Wasted/ });
+  await wasted.click();
+  await expect(wasted).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('heading', { name: 'Wasted, last 3 months' })).toBeVisible();
+  await expect(page.locator('svg path.used')).toHaveCount(0);
+  await expect(page.locator('.recent li').filter({ hasText: 'used ·' })).toHaveCount(0);
+  await axe(page);
+
+  await page.getByRole('group', { name: 'Period' }).getByRole('button', { name: '12 months' }).click();
+  await expect(page.locator('svg .group')).toHaveCount(12);
+  await page.getByRole('button', { name: 'Show both' }).click();
+  await expect(page.getByRole('heading', { name: 'Used vs wasted, last 12 months' })).toBeVisible();
+});

@@ -6,32 +6,50 @@
 
 <ion-content class="ion-padding">
   <div class="page-wrap layout">
-  <section class="tiles" aria-label="All-time totals">
-    <div class="tile used">
-      <span class="tile-value">{{ store.totals().used }}</span>
-      <span class="tile-label"><span class="swatch used" aria-hidden="true"></span>Used</span>
+  <section class="filters card" aria-label="Filters">
+    <div class="period" role="group" aria-label="Period">
+      @for (p of periods; track p) {
+        <button type="button" class="seg" [class.active]="period() === p" [attr.aria-pressed]="period() === p" (click)="period.set(p)">
+          {{ p }} months
+        </button>
+      }
     </div>
-    <div class="tile wasted">
-      <span class="tile-value">{{ store.totals().wasted }}</span>
-      <span class="tile-label"><span class="swatch wasted" aria-hidden="true"></span>Wasted</span>
+    <div class="tiles" role="group" aria-label="Show used or wasted">
+      <button type="button" class="tile used" [class.active]="outcome() === 'used'" [attr.aria-pressed]="outcome() === 'used'" (click)="toggleOutcome('used')">
+        <span class="tile-value">{{ totals().used }}</span>
+        <span class="tile-label"><span class="swatch used" aria-hidden="true"></span>Used</span>
+      </button>
+      <button type="button" class="tile wasted" [class.active]="outcome() === 'wasted'" [attr.aria-pressed]="outcome() === 'wasted'" (click)="toggleOutcome('wasted')">
+        <span class="tile-value">{{ totals().wasted }}</span>
+        <span class="tile-label"><span class="swatch wasted" aria-hidden="true"></span>Wasted</span>
+      </button>
+      <div class="tile rate">
+        <span class="tile-value">{{ wasteRate() === null ? '–' : wasteRate() + '%' }}</span>
+        <span class="tile-label">Waste rate</span>
+      </div>
     </div>
-    <div class="tile rate">
-      <span class="tile-value">{{ wasteRate() === null ? '–' : wasteRate() + '%' }}</span>
-      <span class="tile-label">Waste rate</span>
-    </div>
+    <p class="filter-note" aria-live="polite">
+      @if (outcome(); as o) {
+        Showing only {{ o }} items.
+        <button type="button" class="show-all" (click)="outcome.set(null)">Show both</button>
+      } @else {
+        Tap Used or Wasted to show only those.
+      }
+    </p>
   </section>
 
   <section class="chart-card card" aria-labelledby="chart-title">
-    <h2 id="chart-title" class="section-title">Used vs wasted, last 6 months</h2>
+    <h2 id="chart-title" class="section-title">{{ title() }}</h2>
     <p class="subtitle">Items counted by quantity.</p>
 
     <ul class="legend" aria-label="Legend">
-      <li><span class="swatch used" aria-hidden="true"></span>Used</li>
-      <li><span class="swatch wasted" aria-hidden="true"></span>Wasted</li>
+      @for (s of series(); track s) {
+        <li><span class="swatch" [class]="s" aria-hidden="true"></span>{{ s === 'used' ? 'Used' : 'Wasted' }}</li>
+      }
     </ul>
 
     @if (chart().empty) {
-      <p class="empty">Nothing used or wasted yet. Mark items as used or wasted from your pantry and they show up here.</p>
+      <p class="empty">Nothing to show for this period yet. Mark items as used or wasted from your pantry and they show up here.</p>
     } @else {
       <div class="plot">
         <svg [attr.viewBox]="'0 0 ' + w + ' ' + h" role="img" aria-labelledby="chart-title chart-desc" (mouseleave)="active.set(null)">
@@ -43,21 +61,23 @@
           @for (g of chart().groups; track g.key) {
             <g class="group" [class.dim]="active() && active() !== g.key"
               tabindex="0" role="img"
-              [attr.aria-label]="g.longLabel + ': ' + g.totals.used + ' used, ' + g.totals.wasted + ' wasted'"
+              [attr.aria-label]="g.longLabel + ': ' + groupLabel(g)"
               (mouseenter)="active.set(g.key)" (focus)="active.set(g.key)" (blur)="active.set(null)">
-              <rect class="hit" [attr.x]="g.x - 6" [attr.y]="pad.top" [attr.width]="bar * 2 + 14" [attr.height]="chart().base - pad.top" />
-              <path class="used" [attr.d]="barPath(g.x, g.used.y, bar, g.used.h)" />
-              <path class="wasted" [attr.d]="barPath(g.x + bar + 2, g.wasted.y, bar, g.wasted.h)" />
-              <text class="tick" [attr.x]="g.x + bar + 1" [attr.y]="h - 8" text-anchor="middle">{{ g.label }}</text>
+              <rect class="hit" [attr.x]="g.hitX" [attr.y]="pad.top" [attr.width]="g.hitW" [attr.height]="chart().base - pad.top" />
+              @for (b of g.bars; track b.outcome) {
+                <path [class]="b.outcome" [attr.d]="b.d" />
+              }
+              <text class="tick" [attr.x]="g.center" [attr.y]="h - 8" text-anchor="middle">{{ g.label }}</text>
             </g>
           }
           <line class="axis" [attr.x1]="pad.left" [attr.x2]="w - pad.right" [attr.y1]="chart().base" [attr.y2]="chart().base" />
           @if (activeGroup(); as g) {
             <g class="tooltip" aria-hidden="true" [attr.transform]="'translate(' + tooltipX(g) + ',' + (pad.top + 2) + ')'">
-              <rect x="-64" y="0" width="128" height="50" rx="6" />
+              <rect x="-64" y="0" width="128" [attr.height]="series().length === 1 ? 37 : 50" rx="6" />
               <text x="0" y="16" text-anchor="middle" class="tt-title">{{ g.longLabel }}</text>
-              <text x="0" y="32" text-anchor="middle">{{ g.totals.used }} used</text>
-              <text x="0" y="45" text-anchor="middle">{{ g.totals.wasted }} wasted</text>
+              @for (s of series(); track s; let i = $index) {
+                <text x="0" [attr.y]="32 + i * 13" text-anchor="middle">{{ g.totals[s] }} {{ s }}</text>
+              }
             </g>
           }
         </svg>
@@ -68,21 +88,21 @@
       <summary>Show as table</summary>
       <table>
         <caption class="visually-hidden">Used and wasted items per month</caption>
-        <thead><tr><th scope="col">Month</th><th scope="col">Used</th><th scope="col">Wasted</th></tr></thead>
+        <thead><tr><th scope="col">Month</th>@for (s of series(); track s) {<th scope="col">{{ s === 'used' ? 'Used' : 'Wasted' }}</th>}</tr></thead>
         <tbody>
           @for (g of chart().groups; track g.key) {
-            <tr><th scope="row">{{ g.longLabel }}</th><td>{{ g.totals.used }}</td><td>{{ g.totals.wasted }}</td></tr>
+            <tr><th scope="row">{{ g.longLabel }}</th>@for (s of series(); track s) {<td>{{ g.totals[s] }}</td>}</tr>
           }
         </tbody>
       </table>
     </details>
   </section>
 
-  @if (store.history().length) {
+  @if (recent().length) {
     <section class="recent-card card" aria-labelledby="recent-title">
       <h2 id="recent-title" class="section-title">Recent</h2>
       <ul class="recent">
-        @for (h of store.history().slice(-8).reverse(); track h.id) {
+        @for (h of recent(); track h.id) {
           <li>
             <span class="swatch" [class]="h.outcome" aria-hidden="true"></span>
             <span class="recent-name">{{ h.itemName }} × {{ h.quantity }}</span>

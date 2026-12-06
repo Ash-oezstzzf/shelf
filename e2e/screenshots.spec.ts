@@ -31,6 +31,10 @@ test('README screenshots', async ({ page }) => {
   await page.screenshot({ path: 'docs/scan.png' });
 
   await page.goto('./tabs/stats');
+  await page.getByRole('button', { name: /Wasted/ }).first().click();
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: 'docs/stats-filtered.png' });
+  await page.getByRole('button', { name: 'Show both' }).click();
   await page.locator('svg .group').nth(4).hover();
   await page.waitForTimeout(500);
   await page.screenshot({ path: 'docs/stats.png' });

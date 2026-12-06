@@ -16,8 +16,16 @@ describe('StatsPage', () => {
     await fixture.whenStable();
     const el = fixture.nativeElement as HTMLElement;
     expect([...el.querySelectorAll('.tile-value')].map((t) => t.textContent?.trim())).toEqual(['3', '1', '25%']);
-    expect(el.querySelectorAll('svg .group')).toHaveLength(6);
+    (el.querySelector('button.tile.wasted') as HTMLButtonElement).click();
+    await fixture.whenStable();
+    expect(el.querySelector('#chart-title')?.textContent).toContain('Wasted, last 6 months');
+    expect(el.querySelectorAll('svg path.used')).toHaveLength(0);
+    (el.querySelector('button.tile.wasted') as HTMLButtonElement).click();
+    const twelve = [...el.querySelectorAll('button.seg')].find((b) => b.textContent?.includes('12')) as HTMLButtonElement;
+    twelve.click();
+    await fixture.whenStable();
+    expect(el.querySelectorAll('svg .group')).toHaveLength(12);
     expect(el.querySelector('svg .group:last-of-type')?.getAttribute('aria-label')).toMatch(/3 used, 1 wasted$/);
-    expect(el.querySelectorAll('tbody tr')).toHaveLength(6);
+    expect(el.querySelectorAll('tbody tr')).toHaveLength(12);
   });
 });

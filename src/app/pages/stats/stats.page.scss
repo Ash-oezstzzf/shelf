@@ -5,17 +5,37 @@
 .layout { display: grid; gap: 16px; }
 @media (min-width: 900px) {
   .layout { grid-template-columns: 3fr 2fr; align-items: start; }
-  .tiles { grid-column: 1 / -1; }
+  .filters { grid-column: 1 / -1; }
 }
+.filters { padding: 14px; }
+.period {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 12px;
+  border-radius: 999px; background: var(--shelf-soft);
+}
+.seg {
+  min-height: 40px; border: 0; border-radius: 999px; background: transparent; color: inherit;
+  font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+}
+.seg.active { background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); box-shadow: 0 2px 8px rgba(var(--ion-color-primary-rgb), 0.35); }
 .tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .tile {
-  display: flex; flex-direction: column; gap: 2px; padding: 14px;
-  border-radius: 16px; background: var(--shelf-card); box-shadow: 0 1px 3px rgb(0 0 0 / 8%);
-  border-top: 5px solid var(--tone);
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px;
+  border-radius: 16px; border: 2px solid transparent; background: var(--tone-bg);
+  color: inherit; font: inherit; text-align: left;
 }
-.tile.used { --tone: var(--shelf-series-used); }
-.tile.wasted { --tone: var(--shelf-series-wasted); }
-.tile.rate { --tone: var(--ion-color-primary); }
+button.tile { cursor: pointer; transition: transform 120ms; }
+button.tile:hover { border-color: var(--tone); transform: translateY(-1px); }
+.tile.active { background: var(--tone); border-color: var(--tone); }
+.tile.active .tile-value, .tile.active .tile-label { color: var(--tone-on); }
+.tile.active .swatch { background: var(--tone-on); }
+.tile.used { --tone: var(--shelf-series-used); --tone-bg: rgba(37, 125, 224, 0.12); --tone-on: #000000; }
+.tile.wasted { --tone: var(--shelf-series-wasted); --tone-bg: rgba(235, 99, 17, 0.12); --tone-on: #000000; }
+.tile.rate { --tone: var(--ion-color-primary); --tone-bg: var(--shelf-soft); }
+.filter-note { margin: 10px 2px 0; font-size: 0.8125rem; color: var(--shelf-ink-2); }
+.show-all {
+  margin-left: 6px; padding: 6px 12px; min-height: 32px; border: 0; border-radius: 999px;
+  background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); font: inherit; font-weight: 600; cursor: pointer;
+}
 .tile-value { font-size: 1.75rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
 .tile-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--shelf-ink-2); }
 
