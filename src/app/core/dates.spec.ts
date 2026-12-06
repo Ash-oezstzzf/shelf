@@ -1,4 +1,4 @@
-import { addDays, byExpiry, daysUntil, expiryLabel, expiryStatus, toIsoDay } from './dates';
+import { addDays, byExpiry, daysUntil, expiryStatus, toIsoDay } from './dates';
 import { PantryItem } from './models';
 
 describe('dates', () => {
@@ -20,14 +20,6 @@ describe('dates', () => {
     expect(expiryStatus(0)).toBe('soon');
     expect(expiryStatus(3)).toBe('soon');
     expect(expiryStatus(4)).toBe('ok');
-  });
-
-  it('writes friendly labels', () => {
-    expect(expiryLabel(-3)).toBe('Expired 3 days ago');
-    expect(expiryLabel(-1)).toBe('Expired yesterday');
-    expect(expiryLabel(0)).toBe('Expires today');
-    expect(expiryLabel(1)).toBe('Expires tomorrow');
-    expect(expiryLabel(10)).toBe('Expires in 10 days');
   });
 
   it('sorts soonest expiry first, then by name', () => {

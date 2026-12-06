@@ -2,7 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
 import { LocalNotifications } from '@capacitor/local-notifications';
 import { PantryItem } from './models';
-import { planReminders } from './reminders';
+import { ReminderText, planReminders } from './reminders';
 
 export type ReminderSupport = 'native' | 'web-only';
 export type PermissionState = 'granted' | 'denied' | 'prompt' | 'unknown';
@@ -36,7 +36,7 @@ export class NotificationService {
   }
 
   /** Replaces every pending reminder with a fresh plan for `items`. */
-  async sync(items: PantryItem[], enabled: boolean, daysBefore: number[], hour: number): Promise<number> {
+  async sync(items: PantryItem[], enabled: boolean, daysBefore: number[], hour: number, text?: ReminderText): Promise<number> {
     if (this.support !== 'native') return 0;
     try {
       const pending = await LocalNotifications.getPending();
@@ -44,7 +44,7 @@ export class NotificationService {
         await LocalNotifications.cancel({ notifications: pending.notifications.map((n) => ({ id: n.id })) });
       }
       if (!enabled || (await this.checkPermission()) !== 'granted') return 0;
-      const plans = planReminders(items, daysBefore, hour, new Date()).slice(0, MAX_SCHEDULED);
+      const plans = planReminders(items, daysBefore, hour, new Date(), text).slice(0, MAX_SCHEDULED);
       if (plans.length) {
         await LocalNotifications.schedule({
           notifications: plans.map((p) => ({

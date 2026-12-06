@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { addDays } from './dates';
 import { HistoryEntry, newId } from './models';
 import { PantryRepository } from './pantry-repository';
+import { I18nService } from '../i18n/i18n.service';
 import { PantryStore } from './pantry.store';
 
 /** Sample items and some history, so the web demo has something to show. */
@@ -9,28 +10,32 @@ import { PantryStore } from './pantry.store';
 export class SampleDataService {
   private readonly store = inject(PantryStore);
   private readonly repo = inject(PantryRepository);
+  private readonly i18n = inject(I18nService);
 
   async load(): Promise<void> {
     const today = this.store.today();
+    const names = this.i18n.m().samples;
+    const n = names.items;
     const items = [
-      { name: 'Greek yogurt', brand: 'Dairy Farm', quantity: 2, expiry: addDays(today, -1) },
-      { name: 'Baby spinach', quantity: 1, expiry: addDays(today, 1) },
-      { name: 'Whole milk', brand: 'Valley Fresh', quantity: 1, expiry: addDays(today, 3) },
-      { name: 'Cheddar cheese', brand: 'Old Mill', quantity: 1, expiry: addDays(today, 12) },
-      { name: 'Wholegrain bread', quantity: 1, expiry: addDays(today, 4) },
-      { name: 'Chopped tomatoes', brand: 'Sunny Fields', quantity: 3, expiry: addDays(today, 240) },
-      { name: 'Free-range eggs', quantity: 6, expiry: addDays(today, 9) },
+      { name: n[0], brand: 'Dairy Farm', quantity: 2, expiry: addDays(today, -1) },
+      { name: n[1], quantity: 1, expiry: addDays(today, 1) },
+      { name: n[2], brand: 'Valley Fresh', quantity: 1, expiry: addDays(today, 3) },
+      { name: n[3], brand: 'Old Mill', quantity: 1, expiry: addDays(today, 12) },
+      { name: n[4], quantity: 1, expiry: addDays(today, 4) },
+      { name: n[5], brand: 'Sunny Fields', quantity: 3, expiry: addDays(today, 240) },
+      { name: n[6], quantity: 6, expiry: addDays(today, 9) },
     ];
     for (const item of items) await this.store.add(item);
 
-    const outcomes: [string, HistoryEntry['outcome'], number, number][] = [
-      ['Milk', 'used', 1, -150], ['Bananas', 'wasted', 2, -140], ['Pasta', 'used', 2, -120], ['Lettuce', 'wasted', 1, -110],
-      ['Eggs', 'used', 6, -95], ['Bread', 'used', 1, -80], ['Cream', 'wasted', 1, -70], ['Apples', 'used', 4, -60],
-      ['Cheese', 'used', 1, -45], ['Spinach', 'wasted', 1, -38], ['Yogurt', 'used', 3, -25], ['Carrots', 'used', 5, -12],
-      ['Berries', 'wasted', 1, -6], ['Milk', 'used', 1, -2],
+    // Outcome, quantity and day offset; names come from the current language, in the same order.
+    const outcomes: [HistoryEntry['outcome'], number, number][] = [
+      ['used', 1, -150], ['wasted', 2, -140], ['used', 2, -120], ['wasted', 1, -110],
+      ['used', 6, -95], ['used', 1, -80], ['wasted', 1, -70], ['used', 4, -60],
+      ['used', 1, -45], ['wasted', 1, -38], ['used', 3, -25], ['used', 5, -12],
+      ['wasted', 1, -6], ['used', 1, -2],
     ];
-    const history: HistoryEntry[] = outcomes.map(([itemName, outcome, quantity, offset]) => ({
-      id: newId(), itemName, outcome, quantity, date: addDays(today, offset),
+    const history: HistoryEntry[] = outcomes.map(([outcome, quantity, offset], i) => ({
+      id: newId(), itemName: names.history[i], outcome, quantity, date: addDays(today, offset),
     }));
     for (const h of history) await this.repo.put('history', h);
     this.store.history.update((list) => [...list, ...history].sort((a, b) => a.date.localeCompare(b.date)));

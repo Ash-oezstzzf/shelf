@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { IonContent, IonHeader, IonTitle, IonToolbar } from '@ionic/angular';
 import { Outcome } from '../../core/models';
 import { MonthTotals, PantryStore, monthlyTotals } from '../../core/pantry.store';
+import { I18nService } from '../../i18n/i18n.service';
 
 const W = 340;
 const H = 200;
@@ -48,6 +49,7 @@ function niceMax(v: number): number {
 })
 export class StatsPage {
   protected readonly store = inject(PantryStore);
+  protected readonly m = inject(I18nService).m;
   protected readonly w = W;
   protected readonly h = H;
   protected readonly pad = PAD;
@@ -88,9 +90,7 @@ export class StatsPage {
   });
 
   protected readonly title = computed(() => {
-    const o = this.outcome();
-    const what = o === 'used' ? 'Used' : o === 'wasted' ? 'Wasted' : 'Used vs wasted';
-    return `${what}, last ${this.period()} months`;
+    return this.m().stats.chartTitle(this.outcome(), this.period());
   });
 
   protected readonly recent = computed(() => {
@@ -111,8 +111,8 @@ export class StatsPage {
     const groupW = bar * series.length + GAP * (series.length - 1);
     const scale = (v: number) => (v / max) * plotH;
     const base = H - PAD.bottom;
-    const fmt = new Intl.DateTimeFormat('en', { month: this.period() === 12 ? 'narrow' : 'short' });
-    const fmtLong = new Intl.DateTimeFormat('en', { month: 'long', year: 'numeric' });
+    const fmt = new Intl.DateTimeFormat(this.m().locale, { month: this.period() === 12 ? 'narrow' : 'short' });
+    const fmtLong = new Intl.DateTimeFormat(this.m().locale, { month: 'long', year: 'numeric' });
     const groups: BarGroup[] = months.map((m, i) => {
       const [y, mo] = m.month.split('-').map(Number);
       const date = new Date(y, mo - 1, 1);
@@ -140,7 +140,7 @@ export class StatsPage {
   }
 
   protected groupLabel(g: BarGroup): string {
-    return this.series().map((s) => `${g.totals[s]} ${s}`).join(', ');
+    return this.series().map((s) => `${g.totals[s]} ${this.m().outcome[s]}`).join(', ');
   }
 
   protected tooltipX(g: BarGroup): number {

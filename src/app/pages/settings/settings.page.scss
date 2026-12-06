@@ -10,6 +10,7 @@
   display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 10px;
   background: color-mix(in srgb, var(--tone) 16%, transparent); color: var(--tone); font-size: 18px;
 }
+.pink { --tone: #c0267a; }
 .violet { --tone: #7c4dde; }
 .amber { --tone: #c27c00; }
 .blue { --tone: #257de0; }
@@ -21,6 +22,7 @@
 .about p { font-size: 0.875rem; }
 .about a { color: var(--ion-color-primary); text-decoration: underline; }
 :host-context(.ion-palette-dark) {
+  .pink { --tone: #f17dbb; }
   .violet { --tone: #b49cf5; }
   .amber { --tone: #f2b84b; }
   .blue { --tone: #6aaef5; }

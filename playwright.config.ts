@@ -15,7 +15,8 @@ export default defineConfig({
     {
       name: 'mobile',
       // Locally, use the installed Edge so no browser download is needed; CI installs Chromium.
-      use: { ...devices['Pixel 7'], ...(process.env['CI'] ? {} : { channel: 'msedge' }) },
+      // A fixed locale, so 'Match my device' resolves to English in the tests.
+      use: { ...devices['Pixel 7'], locale: 'en-US', ...(process.env['CI'] ? {} : { channel: 'msedge' }) },
     },
   ],
   webServer: {

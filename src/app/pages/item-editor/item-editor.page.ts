@@ -8,19 +8,15 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { barcodeOutline, close, remove, add } from 'ionicons/icons';
-import { addDays, daysUntil, expiryLabel } from '../../core/dates';
+import { addDays, daysUntil } from '../../core/dates';
 import { Outcome } from '../../core/models';
 import { PantryStore } from '../../core/pantry.store';
 import { LookupResult, ProductLookupService } from '../../core/product-lookup.service';
 import { ScannerComponent } from '../../shared/scanner.component';
+import { I18nService } from '../../i18n/i18n.service';
 
-const QUICK = [
-  { label: '3 days', days: 3 },
-  { label: '1 week', days: 7 },
-  { label: '2 weeks', days: 14 },
-  { label: '1 month', days: 30 },
-  { label: '6 months', days: 182 },
-];
+/** Quick expiry choices in days; labels are `m().editor.quick` in the same order. */
+const QUICK = [3, 7, 14, 30, 182];
 
 @Component({
   selector: 'app-item-editor',
@@ -43,6 +39,7 @@ export class ItemEditorPage implements OnInit {
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
+  protected readonly m = inject(I18nService).m;
 
   protected readonly quick = QUICK;
   protected readonly scannerOpen = signal(false);
@@ -60,7 +57,11 @@ export class ItemEditorPage implements OnInit {
     expiry: [addDays(this.store.today(), 7), Validators.required],
   });
 
-  protected readonly expiryHint = signal('');
+  private readonly expiryValue = signal('');
+  protected readonly expiryHint = computed(() => {
+    const v = this.expiryValue();
+    return /^\d{4}-\d{2}-\d{2}$/.test(v) ? this.m().expiry(daysUntil(v, this.store.today())) : '';
+  });
 
   constructor() {
     addIcons({ barcodeOutline, close, remove, add });
@@ -90,8 +91,7 @@ export class ItemEditorPage implements OnInit {
   }
 
   private updateHint(): void {
-    const v = this.form.controls.expiry.value;
-    this.expiryHint.set(/^\d{4}-\d{2}-\d{2}$/.test(v) ? expiryLabel(daysUntil(v, this.store.today())) : '');
+    this.expiryValue.set(this.form.controls.expiry.value);
   }
 
   protected setExpiryIn(days: number): void {
@@ -106,11 +106,12 @@ export class ItemEditorPage implements OnInit {
   protected error(name: 'name' | 'brand' | 'barcode' | 'quantity' | 'expiry'): string {
     const c = this.form.controls[name];
     if (!(c.invalid && (c.touched || this.submitted()))) return '';
-    if (c.hasError('required')) return name === 'expiry' ? 'Choose an expiry date.' : 'This is required.';
-    if (c.hasError('pattern')) return 'A barcode has 8 to 14 digits.';
-    if (c.hasError('min') || c.hasError('max')) return 'Enter a number from 1 to 999.';
-    if (c.hasError('maxlength')) return 'That is too long.';
-    return 'Check this field.';
+    const e = this.m().editor.errors;
+    if (c.hasError('required')) return name === 'expiry' ? e.expiryRequired : e.required;
+    if (c.hasError('pattern')) return e.barcode;
+    if (c.hasError('min') || c.hasError('max')) return e.range;
+    if (c.hasError('maxlength')) return e.tooLong;
+    return e.other;
   }
 
   protected async onDetected(code: string): Promise<void> {
@@ -122,23 +123,23 @@ export class ItemEditorPage implements OnInit {
   protected async lookup(code = this.form.controls.barcode.value): Promise<void> {
     if (!code) return;
     this.lookingUp.set(true);
-    this.lookupMessage.set('Looking up the product…');
+    this.lookupMessage.set(this.m().editor.lookingUp);
     const result: LookupResult = await this.lookupService.lookup(code);
     this.lookingUp.set(false);
     switch (result.kind) {
       case 'found':
         this.form.patchValue({ name: result.product.name, brand: result.product.brand ?? '' });
         this.imageUrl.set(result.product.imageUrl);
-        this.lookupMessage.set(`Found “${result.product.name}”. Check the details and set the expiry date.`);
+        this.lookupMessage.set(this.m().editor.found(result.product.name));
         break;
       case 'not-found':
-        this.lookupMessage.set('This product is not in Open Food Facts yet. Type the name yourself.');
+        this.lookupMessage.set(this.m().editor.notFound);
         break;
       case 'offline':
-        this.lookupMessage.set('You are offline, so the product name could not be looked up. Type it yourself.');
+        this.lookupMessage.set(this.m().editor.offline);
         break;
       default:
-        this.lookupMessage.set('The product lookup did not work just now. Type the name yourself.');
+        this.lookupMessage.set(this.m().editor.lookupError);
     }
   }
 
@@ -153,7 +154,7 @@ export class ItemEditorPage implements OnInit {
     const id = this.id();
     if (id) await this.store.update(id, data);
     else await this.store.add(data);
-    await this.toast(id ? 'Changes saved.' : `${v.name.trim()} added to your shelf.`);
+    await this.toast(id ? this.m().editor.saved : this.m().editor.added(v.name.trim()));
     this.close();
   }
 
@@ -162,7 +163,7 @@ export class ItemEditorPage implements OnInit {
     if (!id) return;
     const item = this.store.get(id);
     await this.store.consume(id, outcome);
-    await this.toast(`${item?.name ?? 'Item'} marked as ${outcome}.`);
+    await this.toast(this.m().markedAs(item?.name ?? this.m().common.item, outcome));
     this.close();
   }
 
@@ -170,18 +171,18 @@ export class ItemEditorPage implements OnInit {
     const id = this.id();
     if (!id) return;
     const alert = await this.alerts.create({
-      header: 'Delete this item?',
-      message: 'It will not count as used or wasted.',
+      header: this.m().editor.deleteHeader,
+      message: this.m().editor.deleteMessage,
       buttons: [
-        { text: 'Cancel', role: 'cancel' },
-        { text: 'Delete', role: 'destructive' },
+        { text: this.m().common.cancel, role: 'cancel' },
+        { text: this.m().editor.delete, role: 'destructive' },
       ],
     });
     await alert.present();
     const { role } = await alert.onDidDismiss();
     if (role !== 'destructive') return;
     await this.store.remove(id);
-    await this.toast('Item deleted.');
+    await this.toast(this.m().editor.deleted);
     this.close();
   }
 

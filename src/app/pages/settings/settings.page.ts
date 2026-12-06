@@ -4,11 +4,12 @@ import {
   IonRadio, IonRadioGroup, IonTitle, IonToggle, IonToolbar, ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
-import { colorPaletteOutline, informationCircleOutline, notificationsOutline, serverOutline } from 'ionicons/icons';
+import { colorPaletteOutline, informationCircleOutline, languageOutline, notificationsOutline, serverOutline } from 'ionicons/icons';
 import { NotificationService } from '../../core/notification.service';
 import { PantryStore } from '../../core/pantry.store';
 import { SampleDataService } from '../../core/sample-data.service';
-import { SettingsService, ThemeChoice } from '../../core/settings.service';
+import { LanguageChoice, SettingsService, ThemeChoice } from '../../core/settings.service';
+import { I18nService } from '../../i18n/i18n.service';
 
 @Component({
   selector: 'app-settings',
@@ -25,12 +26,15 @@ export class SettingsPage implements OnInit {
   private readonly samples = inject(SampleDataService);
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
+  protected readonly m = inject(I18nService).m;
+  protected readonly languages: LanguageChoice[] = ['system', 'en', 'de'];
+  protected readonly themes: ThemeChoice[] = ['system', 'light', 'dark'];
 
   protected readonly dayOptions = [7, 3, 1, 0];
   protected readonly scheduled = signal<number | null>(null);
 
   constructor() {
-    addIcons({ colorPaletteOutline, notificationsOutline, serverOutline, informationCircleOutline });
+    addIcons({ languageOutline, colorPaletteOutline, notificationsOutline, serverOutline, informationCircleOutline });
   }
 
   ngOnInit(): void {
@@ -39,6 +43,12 @@ export class SettingsPage implements OnInit {
 
   protected setTheme(theme: ThemeChoice): void {
     this.settings.update({ theme });
+  }
+
+  protected async setLanguage(language: LanguageChoice): Promise<void> {
+    this.settings.update({ language });
+    // Pending reminders were written in the old language.
+    await this.resync();
   }
 
   protected async setReminders(on: boolean): Promise<void> {
@@ -57,29 +67,25 @@ export class SettingsPage implements OnInit {
     await this.resync();
   }
 
-  protected dayLabel(day: number): string {
-    return day === 0 ? 'On the day' : day === 1 ? '1 day before' : `${day} days before`;
-  }
-
   private async resync(): Promise<void> {
     this.scheduled.set(await this.store.syncReminders());
   }
 
   protected async addSamples(): Promise<void> {
     await this.samples.load();
-    await this.toast('Sample items added.');
+    await this.toast(this.m().settings.samplesAdded);
   }
 
   protected async clearHistory(): Promise<void> {
     const alert = await this.alerts.create({
-      header: 'Clear used and wasted history?',
-      message: 'Your stats start from zero. Items on your shelf stay.',
-      buttons: [{ text: 'Cancel', role: 'cancel' }, { text: 'Clear', role: 'destructive' }],
+      header: this.m().settings.clearHeader,
+      message: this.m().settings.clearMessage,
+      buttons: [{ text: this.m().common.cancel, role: 'cancel' }, { text: this.m().settings.clear, role: 'destructive' }],
     });
     await alert.present();
     if ((await alert.onDidDismiss()).role !== 'destructive') return;
     await this.store.clearHistory();
-    await this.toast('History cleared.');
+    await this.toast(this.m().settings.historyCleared);
   }
 
   private async toast(message: string): Promise<void> {

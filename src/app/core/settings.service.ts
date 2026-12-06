@@ -1,9 +1,11 @@
 import { DOCUMENT, Injectable, effect, inject, signal } from '@angular/core';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
+export type LanguageChoice = 'system' | 'en' | 'de';
 
 export interface Settings {
   theme: ThemeChoice;
+  language: LanguageChoice;
   reminders: boolean;
   /** Days before expiry to remind, e.g. [3, 1]. */
   reminderDays: number[];
@@ -12,7 +14,7 @@ export interface Settings {
 }
 
 const KEY = 'shelf.settings';
-const DEFAULTS: Settings = { theme: 'system', reminders: true, reminderDays: [3, 1], reminderHour: 9 };
+const DEFAULTS: Settings = { theme: 'system', language: 'system', reminders: true, reminderDays: [3, 1], reminderHour: 9 };
 
 function load(): Settings {
   try {

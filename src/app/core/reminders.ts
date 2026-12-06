@@ -1,5 +1,8 @@
 import { addDays, parseIsoDay } from './dates';
+import { en } from '../i18n/messages';
 import { PantryItem } from './models';
+
+export type ReminderText = (name: string, daysBefore: number, quantity: number) => { title: string; body: string };
 
 export interface PlannedReminder {
   /** Stable positive 31-bit id (Android notification ids are ints). */
@@ -20,20 +23,14 @@ export function hashId(text: string): number {
 }
 
 /** Works out which reminders to schedule: `daysBefore` each item's expiry at `hour`, only those still in the future. */
-export function planReminders(items: PantryItem[], daysBefore: number[], hour: number, now: Date): PlannedReminder[] {
+export function planReminders(items: PantryItem[], daysBefore: number[], hour: number, now: Date, text: ReminderText = en.reminder): PlannedReminder[] {
   const plans: PlannedReminder[] = [];
   for (const item of items) {
     for (const before of [...new Set(daysBefore)]) {
       const at = parseIsoDay(addDays(item.expiry, -before));
       at.setHours(hour, 0, 0, 0);
       if (at.getTime() <= now.getTime()) continue;
-      const when = before === 0 ? 'today' : before === 1 ? 'tomorrow' : `in ${before} days`;
-      plans.push({
-        id: hashId(`${item.id}:${before}`),
-        at,
-        title: `${item.name} expires ${when}`,
-        body: item.quantity > 1 ? `${item.quantity} left in your pantry.` : 'Use it before it goes to waste.',
-      });
+      plans.push({ id: hashId(`${item.id}:${before}`), at, ...text(item.name, before, item.quantity) });
     }
   }
   return plans.sort((a, b) => a.at.getTime() - b.at.getTime());

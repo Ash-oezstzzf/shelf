@@ -3,11 +3,11 @@
     <ion-title>
       <span class="brand">
         <img src="icon.svg" alt="" width="28" height="28" />
-        <h1 class="page-title">Pantry</h1>
+        <h1 class="page-title">{{ m().pantry.title }}</h1>
       </span>
     </ion-title>
     <ion-buttons slot="end">
-      <ion-button (click)="scan()" aria-label="Scan a barcode to add an item">
+      <ion-button (click)="scan()" [attr.aria-label]="m().pantry.scanAria">
         <ion-icon slot="icon-only" name="barcode-outline" aria-hidden="true" />
       </ion-button>
     </ion-buttons>
@@ -31,29 +31,29 @@
             <rect x="174" y="30" width="18" height="12" rx="3" class="lid" />
             <rect x="173" y="64" width="20" height="18" rx="3" class="label" />
           </svg>
-          <h2>Your shelf is empty</h2>
-          <p class="lead">Keep track of what you bought and use it before it goes off.</p>
+          <h2>{{ m().pantry.emptyTitle }}</h2>
+          <p class="lead">{{ m().pantry.emptyLead }}</p>
 
           <ol class="steps">
             <li>
               <ion-icon name="barcode-outline" aria-hidden="true" />
-              <span><strong>Scan or type</strong> what you bought. Names come from Open Food Facts.</span>
+              <span><strong>{{ m().pantry.steps[0][0] }}</strong> {{ m().pantry.steps[0][1] }}</span>
             </li>
             <li>
               <ion-icon name="calendar-outline" aria-hidden="true" />
-              <span><strong>Set the expiry date</strong> with one tap, from 3 days to 6 months.</span>
+              <span><strong>{{ m().pantry.steps[1][0] }}</strong> {{ m().pantry.steps[1][1] }}</span>
             </li>
             <li>
               <ion-icon name="notifications-outline" aria-hidden="true" />
-              <span><strong>Get reminded</strong> before it expires, and see what you saved.</span>
+              <span><strong>{{ m().pantry.steps[2][0] }}</strong> {{ m().pantry.steps[2][1] }}</span>
             </li>
           </ol>
 
           <div class="actions">
-            <ion-button routerLink="/item/new">Add an item</ion-button>
-            <ion-button fill="outline" (click)="scan()">Scan a barcode</ion-button>
+            <ion-button routerLink="/item/new">{{ m().pantry.addItem }}</ion-button>
+            <ion-button fill="outline" (click)="scan()">{{ m().pantry.scanBarcode }}</ion-button>
           </div>
-          <ion-button fill="clear" (click)="addSamples()">Try with sample items</ion-button>
+          <ion-button fill="clear" (click)="addSamples()">{{ m().pantry.trySamples }}</ion-button>
         </div>
       } @else {
         <div class="columns">
@@ -61,22 +61,22 @@
           <p class="date">{{ todayLabel() }}</p>
           <h2 id="hero-title" class="headline">{{ headline() }}</h2>
           <p class="visually-hidden" role="status">{{ summary() }}</p>
-          <div class="tiles" role="group" aria-label="Filter by expiry">
+          <div class="tiles" role="group" [attr.aria-label]="m().pantry.filterGroup">
             @for (t of tiles; track t.key) {
               <button type="button" class="tile" [class]="t.key" [class.active]="filter() === t.key"
                 [attr.aria-pressed]="filter() === t.key" [disabled]="counts()[t.key] === 0" (click)="toggleFilter(t.key)">
                 <ion-icon [name]="t.icon" aria-hidden="true" />
                 <span class="n">{{ counts()[t.key] }}</span>
-                <span class="t">{{ t.label }}</span>
+                <span class="t">{{ m().groups[t.key] }}</span>
               </button>
             }
           </div>
           <p class="filter-note" aria-live="polite">
             @if (filter(); as f) {
-              Showing only {{ labelFor(f) }}.
-              <button type="button" class="show-all" (click)="filter.set(null)">Show all</button>
+              {{ m().pantry.showingOnly(m().pantry.filterWhat[f]) }}
+              <button type="button" class="show-all" (click)="filter.set(null)">{{ m().pantry.showAll }}</button>
             } @else {
-              Tap a count to show only those items.
+              {{ m().pantry.tapHint }}
             }
           </p>
         </section>
@@ -85,7 +85,7 @@
         @for (group of visibleGroups(); track group.key) {
           <section [attr.aria-labelledby]="'group-' + group.key">
             <h2 [id]="'group-' + group.key" class="group-title ion-padding-horizontal" [class]="group.key">
-              {{ group.title }} ({{ group.items.length }})
+              {{ m().groups[group.key] }} ({{ group.items.length }})
             </h2>
             <ion-list [inset]="true">
               @for (item of group.items; track item.id) {
@@ -102,7 +102,7 @@
                       <h3>{{ item.name }}</h3>
                       <p>
                         @if (item.brand) { {{ item.brand }} · }
-                        Qty {{ item.quantity }}
+                        {{ m().pantry.qty(item.quantity) }}
                       </p>
                     </ion-label>
                     <ion-badge slot="end" [color]="badgeColor(item)" class="expiry">
@@ -111,8 +111,8 @@
                     </ion-badge>
                   </ion-item>
                   <ion-item-options side="end">
-                    <ion-item-option color="primary" (click)="consume(item, 'used', sliding)">Used</ion-item-option>
-                    <ion-item-option color="danger" (click)="consume(item, 'wasted', sliding)">Wasted</ion-item-option>
+                    <ion-item-option color="primary" (click)="consume(item, 'used', sliding)">{{ m().common.used }}</ion-item-option>
+                    <ion-item-option color="danger" (click)="consume(item, 'wasted', sliding)">{{ m().common.wasted }}</ion-item-option>
                   </ion-item-options>
                 </ion-item-sliding>
               }
@@ -121,7 +121,7 @@
         }
         </div>
         <p class="hint ion-padding">
-          <ion-text>Swipe an item left to mark it used or wasted, or open it for all options.</ion-text>
+          <ion-text>{{ m().pantry.swipeHint }}</ion-text>
         </p>
         </div>
       }
@@ -129,7 +129,7 @@
   </div>
 
   <ion-fab slot="fixed" vertical="bottom" horizontal="end">
-    <ion-fab-button routerLink="/item/new" aria-label="Add an item">
+    <ion-fab-button routerLink="/item/new" [attr.aria-label]="m().pantry.addItem">
       <ion-icon name="add" aria-hidden="true" />
     </ion-fab-button>
   </ion-fab>

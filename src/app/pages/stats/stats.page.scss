@@ -2,14 +2,14 @@
 .section-title { font-size: 1rem; font-weight: 600; margin: 0 0 4px; }
 .subtitle { margin: 0 0 8px; font-size: 0.8125rem; color: var(--shelf-ink-2); }
 
-.layout { display: grid; gap: 16px; }
+.layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
 @media (min-width: 900px) {
-  .layout { grid-template-columns: 3fr 2fr; align-items: start; }
+  .layout { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
   .filters { grid-column: 1 / -1; }
 }
 .filters { padding: 14px; }
 .period {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; margin-bottom: 12px;
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; margin-bottom: 12px;
   border-radius: 999px; background: var(--shelf-soft);
 }
 .seg {
@@ -17,9 +17,9 @@
   font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
 }
 .seg.active { background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); box-shadow: 0 2px 8px rgba(var(--ion-color-primary-rgb), 0.35); }
-.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .tile {
-  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 14px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px 8px 12px 10px; min-width: 0;
   border-radius: 16px; border: 2px solid transparent; background: var(--tone-bg);
   color: inherit; font: inherit; text-align: left;
 }
@@ -37,7 +37,8 @@ button.tile:hover { border-color: var(--tone); transform: translateY(-1px); }
   background: var(--ion-color-primary); color: var(--ion-color-primary-contrast); font: inherit; font-weight: 600; cursor: pointer;
 }
 .tile-value { font-size: 1.75rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
-.tile-label { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8125rem; color: var(--shelf-ink-2); }
+.tile-label { max-width: 100%; font-size: 0.75rem; color: var(--shelf-ink-2); overflow-wrap: break-word; hyphens: auto; }
+.tile-value .swatch { margin-right: 6px; vertical-align: middle; }
 
 .swatch { display: inline-block; width: 10px; height: 10px; border-radius: 2px; flex: none; }
 .swatch.used { background: var(--shelf-series-used); }

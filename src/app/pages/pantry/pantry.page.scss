@@ -61,7 +61,7 @@
 
 .tiles {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -82,8 +82,9 @@
   cursor: pointer;
   transition: transform 120ms, background-color 120ms;
 
+  min-width: 0;
+
   ion-icon {
-    grid-row: span 2;
     font-size: 22px;
     color: var(--tone);
   }
@@ -96,6 +97,9 @@
   }
 
   .t {
+    grid-column: 1 / -1;
+    overflow-wrap: anywhere;
+    hyphens: auto;
     font-size: 0.8125rem;
     color: var(--shelf-ink-2);
   }

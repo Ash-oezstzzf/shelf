@@ -3,6 +3,7 @@ import { byExpiry, daysUntil, expiryStatus, ExpiryStatus, toIsoDay } from './dat
 import { HistoryEntry, NewItem, Outcome, PantryItem, newId } from './models';
 import { NotificationService } from './notification.service';
 import { PantryRepository } from './pantry-repository';
+import { I18nService } from '../i18n/i18n.service';
 import { SettingsService } from './settings.service';
 
 export interface ItemView extends PantryItem {
@@ -38,6 +39,7 @@ export class PantryStore {
   private readonly repo = inject(PantryRepository);
   private readonly notifications = inject(NotificationService);
   private readonly settingsService = inject(SettingsService);
+  private readonly i18n = inject(I18nService);
 
   readonly items = signal<PantryItem[]>([]);
   readonly history = signal<HistoryEntry[]>([]);
@@ -56,9 +58,9 @@ export class PantryStore {
   readonly groups = computed(() => {
     const v = this.view();
     return [
-      { key: 'expired' as const, title: 'Expired', items: v.filter((i) => i.status === 'expired') },
-      { key: 'soon' as const, title: 'Use soon', items: v.filter((i) => i.status === 'soon') },
-      { key: 'ok' as const, title: 'Later', items: v.filter((i) => i.status === 'ok') },
+      { key: 'expired' as const, items: v.filter((i) => i.status === 'expired') },
+      { key: 'soon' as const, items: v.filter((i) => i.status === 'soon') },
+      { key: 'ok' as const, items: v.filter((i) => i.status === 'ok') },
     ].filter((g) => g.items.length > 0);
   });
 
@@ -137,7 +139,7 @@ export class PantryStore {
 
   syncReminders(): Promise<number> {
     const s = this.settingsService.settings();
-    return this.notifications.sync(this.items(), s.reminders, s.reminderDays, s.reminderHour);
+    return this.notifications.sync(this.items(), s.reminders, s.reminderDays, s.reminderHour, this.i18n.m().reminder);
   }
 }
 

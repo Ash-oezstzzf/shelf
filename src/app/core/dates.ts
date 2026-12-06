@@ -38,14 +38,6 @@ export function expiryStatus(days: number, soonDays = 3): ExpiryStatus {
   return 'ok';
 }
 
-export function expiryLabel(days: number): string {
-  if (days < -1) return `Expired ${-days} days ago`;
-  if (days === -1) return 'Expired yesterday';
-  if (days === 0) return 'Expires today';
-  if (days === 1) return 'Expires tomorrow';
-  return `Expires in ${days} days`;
-}
-
 /** Soonest expiry first; ties by name. */
 export function byExpiry(a: PantryItem, b: PantryItem): number {
   return a.expiry.localeCompare(b.expiry) || a.name.localeCompare(b.name);

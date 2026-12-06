@@ -1,8 +1,9 @@
-import { Component, ElementRef, OnDestroy, afterNextRender, output, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, OnDestroy, afterNextRender, inject, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { IonButton, IonInput, IonItem, IonNote, IonSpinner, IonText } from '@ionic/angular';
 import type { IScannerControls } from '@zxing/browser';
 import { isValidBarcode } from '../core/product-lookup.service';
+import { I18nService } from '../i18n/i18n.service';
 
 type CameraState = 'starting' | 'scanning' | 'unavailable' | 'denied';
 
@@ -15,21 +16,21 @@ type CameraState = 'starting' | 'scanning' | 'unavailable' | 'denied';
   imports: [FormsModule, IonButton, IonInput, IonItem, IonNote, IonSpinner, IonText],
   template: `
     <div class="viewport" [class.hidden]="state() !== 'scanning' && state() !== 'starting'">
-      <video #video muted playsinline aria-label="Camera preview"></video>
+      <video #video muted playsinline [attr.aria-label]="m().scanner.preview"></video>
       <div class="frame" aria-hidden="true"></div>
     </div>
     <p class="status ion-padding-horizontal" role="status">
       @switch (state()) {
-        @case ('starting') { <ion-spinner name="dots" aria-hidden="true" /> Starting the camera… }
-        @case ('scanning') { Point the camera at the barcode. }
-        @case ('denied') { <ion-text color="danger">Camera access was refused.</ion-text> You can allow it in your settings, or type the number below. }
-        @case ('unavailable') { No camera available here. Type the number under the barcode instead. }
+        @case ('starting') { <ion-spinner name="dots" aria-hidden="true" /> {{ m().scanner.starting }} }
+        @case ('scanning') { {{ m().scanner.scanning }} }
+        @case ('denied') { <ion-text color="danger">{{ m().scanner.deniedStrong }}</ion-text> {{ m().scanner.denied }} }
+        @case ('unavailable') { {{ m().scanner.unavailable }} }
       }
     </p>
     <form class="ion-padding" (ngSubmit)="submitManual()">
       <ion-item>
         <ion-input
-          label="Barcode number"
+          [label]="m().scanner.label"
           labelPlacement="stacked"
           inputmode="numeric"
           autocomplete="off"
@@ -40,8 +41,8 @@ type CameraState = 'starting' | 'scanning' | 'unavailable' | 'denied';
           [class.ion-touched]="!!manualError()"
         />
       </ion-item>
-      <ion-note>8 to 14 digits, as printed under the bars.</ion-note>
-      <ion-button type="submit" expand="block" fill="outline">Use this number</ion-button>
+      <ion-note>{{ m().scanner.note }}</ion-note>
+      <ion-button type="submit" expand="block" fill="outline">{{ m().scanner.use }}</ion-button>
     </form>
   `,
   styles: `
@@ -55,6 +56,7 @@ type CameraState = 'starting' | 'scanning' | 'unavailable' | 'denied';
 })
 export class ScannerComponent implements OnDestroy {
   readonly detected = output<string>();
+  protected readonly m = inject(I18nService).m;
   protected readonly state = signal<CameraState>('starting');
   protected readonly manualError = signal('');
   protected manual = '';
@@ -103,7 +105,7 @@ export class ScannerComponent implements OnDestroy {
   protected submitManual(): void {
     const code = this.manual.replace(/\s+/g, '');
     if (!isValidBarcode(code)) {
-      this.manualError.set('Enter 8 to 14 digits.');
+      this.manualError.set(this.m().scanner.invalid);
       return;
     }
     this.manualError.set('');
