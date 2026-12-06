@@ -1,0 +1,59 @@
+@import '@ionic/angular/css/core.css';
+@import '@ionic/angular/css/normalize.css';
+@import '@ionic/angular/css/structure.css';
+@import '@ionic/angular/css/typography.css';
+@import '@ionic/angular/css/padding.css';
+@import '@ionic/angular/css/flex-utils.css';
+@import '@ionic/angular/css/display.css';
+@import '@ionic/angular/css/palettes/dark.class.css';
+
+/* Shelf green. Checked for WCAG AA against white text (light) and black text (dark). */
+:root {
+  --ion-color-primary: #1b6e3a;
+  --ion-color-primary-rgb: 27, 110, 58;
+  --ion-color-primary-contrast: #ffffff;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #186133;
+  --ion-color-primary-tint: #327d4e;
+
+  --shelf-series-used: #257de0;
+  --shelf-series-wasted: #eb6311;
+  --shelf-ink-2: #5c5c5c;
+}
+
+:root.ion-palette-dark {
+  --ion-color-primary: #74d494;
+  --ion-color-primary-rgb: 116, 212, 148;
+  --ion-color-primary-contrast: #000000;
+  --ion-color-primary-contrast-rgb: 0, 0, 0;
+  --ion-color-primary-shade: #66bb82;
+  --ion-color-primary-tint: #82d89f;
+
+  --shelf-series-used: #338ced;
+  --shelf-series-wasted: #e76624;
+  --shelf-ink-2: #b0b0b0;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--ion-color-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,98 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-back-button defaultHref="/tabs/pantry" text="Back" />
+    </ion-buttons>
+    <ion-title><h1 class="page-title">{{ isEdit() ? 'Edit item' : 'Add item' }}</h1></ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding-vertical">
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="ion-padding-horizontal">
+      <ion-button expand="block" fill="outline" type="button" (click)="scannerOpen.set(true)">
+        <ion-icon slot="start" name="barcode-outline" aria-hidden="true" />
+        Scan barcode
+      </ion-button>
+      <p class="lookup" role="status" aria-live="polite">@if (lookingUp()) {<ion-spinner name="dots" aria-hidden="true" />}{{ lookupMessage() }}</p>
+    </div>
+
+    <ion-list lines="full">
+      <ion-item>
+        @if (imageUrl()) {
+          <ion-thumbnail slot="start"><img [src]="imageUrl()" alt="" /></ion-thumbnail>
+        }
+        <ion-input label="Name" labelPlacement="stacked" formControlName="name" autocomplete="off" required
+          [errorText]="error('name')" [class.ion-touched]="submitted()" />
+      </ion-item>
+      <ion-item>
+        <ion-input label="Brand (optional)" labelPlacement="stacked" formControlName="brand" autocomplete="off"
+          [errorText]="error('brand')" />
+      </ion-item>
+      <ion-item>
+        <ion-input label="Barcode (optional)" labelPlacement="stacked" formControlName="barcode" inputmode="numeric"
+          autocomplete="off" [errorText]="error('barcode')" [class.ion-touched]="submitted()" />
+        @if (form.controls.barcode.valid && form.controls.barcode.value) {
+          <ion-button slot="end" fill="clear" type="button" (click)="lookup()" [disabled]="lookingUp()">Look up</ion-button>
+        }
+      </ion-item>
+      <ion-item>
+        <ion-input label="Quantity" labelPlacement="stacked" type="number" formControlName="quantity" min="1" max="999"
+          inputmode="numeric" [errorText]="error('quantity')" [class.ion-touched]="submitted()" />
+        <ion-buttons slot="end">
+          <ion-button type="button" (click)="step(-1)" aria-label="One less">
+            <ion-icon slot="icon-only" name="remove" aria-hidden="true" />
+          </ion-button>
+          <ion-button type="button" (click)="step(1)" aria-label="One more">
+            <ion-icon slot="icon-only" name="add" aria-hidden="true" />
+          </ion-button>
+        </ion-buttons>
+      </ion-item>
+      <ion-item>
+        <ion-input label="Expiry date" labelPlacement="stacked" type="date" formControlName="expiry" required
+          [helperText]="expiryHint()" [errorText]="error('expiry')" [class.ion-touched]="submitted()" />
+      </ion-item>
+    </ion-list>
+
+    <div class="quick ion-padding-horizontal" role="group" aria-labelledby="quick-label">
+      <span id="quick-label" class="quick-label">Expires in</span>
+      @for (q of quick; track q.days) {
+        <ion-chip (click)="setExpiryIn(q.days)" (keydown.enter)="setExpiryIn(q.days)" (keydown.space)="$event.preventDefault(); setExpiryIn(q.days)"
+          role="button" tabindex="0" outline>{{ q.label }}</ion-chip>
+      }
+    </div>
+
+    <div class="ion-padding">
+      <ion-button expand="block" type="submit">{{ isEdit() ? 'Save changes' : 'Add to shelf' }}</ion-button>
+    </div>
+  </form>
+
+  @if (isEdit()) {
+    <section class="ion-padding-horizontal" aria-labelledby="done-title">
+      <h2 id="done-title" class="section-title">Finished with it?</h2>
+      <div class="actions">
+        <ion-button color="primary" fill="outline" (click)="consume('used')">Mark used</ion-button>
+        <ion-button color="danger" fill="outline" (click)="consume('wasted')">Mark wasted</ion-button>
+      </div>
+      <ion-button color="medium" fill="clear" expand="block" (click)="remove()">Delete without counting</ion-button>
+    </section>
+  }
+
+  <ion-modal [isOpen]="scannerOpen()" (didDismiss)="scannerOpen.set(false)" aria-label="Scan a barcode">
+    <ng-template>
+      <ion-header>
+        <ion-toolbar>
+          <ion-title><h2 class="page-title">Scan a barcode</h2></ion-title>
+          <ion-buttons slot="end">
+            <ion-button (click)="scannerOpen.set(false)" aria-label="Close scanner">
+              <ion-icon slot="icon-only" name="close" aria-hidden="true" />
+            </ion-button>
+          </ion-buttons>
+        </ion-toolbar>
+      </ion-header>
+      <ion-content>
+        <app-scanner (detected)="onDetected($event)" />
+      </ion-content>
+    </ng-template>
+  </ion-modal>
+</ion-content>

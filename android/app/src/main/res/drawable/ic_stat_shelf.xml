@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Monochrome status-bar icon: a shelf with two jars. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path android:fillColor="#FFFFFFFF" android:pathData="M3,18h18v2H3z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M5,9h5v8H5zM6,7h3v1.5H6z" />
+    <path android:fillColor="#FFFFFFFF" android:pathData="M12,11h7v6h-7zM13,9.5h5V10.5h-5z" />
+</vector>

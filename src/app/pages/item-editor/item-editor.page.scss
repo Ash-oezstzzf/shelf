@@ -1,0 +1,46 @@
+.page-title {
+  font-size: inherit;
+  font-weight: inherit;
+  margin: 0;
+}
+
+.lookup {
+  margin: 8px 0 0;
+
+  &:empty {
+    margin: 0;
+  }
+
+  font-size: 0.875rem;
+  color: var(--shelf-ink-2);
+}
+
+.quick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  margin-top: 12px;
+}
+
+.quick-label {
+  font-size: 0.875rem;
+  color: var(--shelf-ink-2);
+  margin-right: 4px;
+}
+
+ion-chip {
+  min-height: 44px;
+}
+
+.section-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 16px 0 8px;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}

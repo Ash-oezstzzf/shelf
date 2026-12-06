@@ -1,0 +1,89 @@
+import AxeBuilder from '@axe-core/playwright';
+import { Page, expect, test } from '@playwright/test';
+
+const WCAG = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
+
+async function axe(page: Page) {
+  // Ionic renders the leaving page hidden for a moment; scan once transitions settle.
+  await page.waitForTimeout(400);
+  const results = await new AxeBuilder({ page }).withTags(WCAG).exclude('.ion-page-hidden').analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);
+}
+
+test('starts empty, adds an item by hand and lists it', async ({ page }) => {
+  await page.goto('./');
+  await expect(page).toHaveURL(/\/tabs\/pantry$/);
+  await expect(page.getByRole('heading', { name: 'Your shelf is empty' })).toBeVisible();
+  await axe(page);
+
+  await page.getByRole('link', { name: 'Add an item' }).first().click();
+  await expect(page.getByRole('heading', { name: 'Add item', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Add to shelf' }).click();
+  await expect(page.getByText('This is required.')).toBeVisible();
+  await axe(page);
+
+  await page.getByLabel('Name').fill('Oat milk');
+  await page.getByRole('button', { name: '3 days' }).click();
+  await expect(page.getByText('Expires in 3 days')).toBeVisible();
+  await page.getByRole('button', { name: 'One more' }).click();
+  await page.getByRole('button', { name: 'Add to shelf' }).click();
+
+  await expect(page).toHaveURL(/\/tabs\/pantry$/);
+  const row = page.locator('ion-item').filter({ hasText: 'Oat milk' });
+  await expect(row).toContainText('Qty 2');
+  await expect(row).toContainText('Expires in 3 days');
+  await expect(page.getByRole('heading', { name: /Use soon/ })).toBeVisible();
+
+  await page.reload();
+  await expect(page.locator('ion-item').filter({ hasText: 'Oat milk' })).toBeVisible();
+});
+
+test('scanning by number looks the product up on Open Food Facts', async ({ page }) => {
+  await page.route('https://world.openfoodfacts.org/api/v2/product/**', (route) =>
+    route.fulfill({ json: { status: 1, product: { product_name: 'Hazelnut spread', brands: 'Acme, Other' } } }),
+  );
+  await page.goto('./item/new?scan=1');
+  await expect(page.getByRole('heading', { name: 'Scan a barcode' })).toBeVisible();
+  await expect(page.getByRole('status').filter({ hasText: /camera/i })).toBeVisible();
+  await axe(page);
+  await page.getByLabel('Barcode number').fill('3017624010701');
+  await page.getByRole('button', { name: 'Use this number' }).click();
+  await expect(page.getByLabel('Name')).toHaveValue('Hazelnut spread');
+  await expect(page.getByLabel('Brand (optional)')).toHaveValue('Acme');
+  await expect(page.getByRole('status').filter({ hasText: 'Found' })).toBeVisible();
+});
+
+test('marks items used or wasted and shows them in the stats', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Try with sample items' }).click();
+  await expect(page.getByRole('heading', { name: /Expired/ })).toBeVisible();
+  await axe(page);
+
+  await page.locator('ion-item').filter({ hasText: 'Baby spinach' }).click();
+  await expect(page.getByRole('heading', { name: 'Edit item', level: 1 })).toBeVisible();
+  await page.getByRole('button', { name: 'Mark wasted' }).click();
+  await expect(page.locator('ion-item').filter({ hasText: 'Baby spinach' })).toHaveCount(0);
+
+  await page.getByRole('tab', { name: 'Stats' }).click();
+  await expect(page.getByRole('heading', { name: 'Used vs wasted, last 6 months' })).toBeVisible();
+  await expect(page.locator('svg .group')).toHaveCount(6);
+  await page.getByText('Show as table').click();
+  await expect(page.getByRole('table')).toBeVisible();
+  await axe(page);
+});
+
+test('dark theme and settings are accessible', async ({ page }) => {
+  await page.goto('./tabs/settings');
+  await expect(page.getByText('Reminders are sent by the Android app.')).toBeVisible();
+  await axe(page);
+  await page.getByRole('radio', { name: 'Dark' }).click();
+  await expect(page.locator('html')).toHaveClass(/ion-palette-dark/);
+  await axe(page);
+  await page.getByRole('button', { name: 'Add sample items' }).click();
+  await page.getByRole('tab', { name: 'Pantry' }).click();
+  await expect(page.getByRole('heading', { name: /Later/ })).toBeVisible();
+  await axe(page);
+  await page.getByRole('tab', { name: 'Stats' }).click();
+  await expect(page.locator('svg .group')).toHaveCount(6);
+  await axe(page);
+});

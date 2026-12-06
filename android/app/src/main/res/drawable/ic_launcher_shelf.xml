@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptive icon foreground (108dp canvas, art inside the 66dp safe zone): a shelf with two jars. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M30,70h48v5H30z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M35,46h15v22H35z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M37,40h11v4H37z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M55,53h18v15H55z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M57,49h14v3H57z" />
+    <path android:fillColor="#1B6E3A" android:pathData="M38,52h9v6h-9zM58,57h12v4h-12z" />
+</vector>

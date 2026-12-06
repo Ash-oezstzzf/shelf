@@ -1,0 +1,58 @@
+.page-title {
+  font-size: inherit;
+  font-weight: inherit;
+  margin: 0;
+}
+
+.group-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 16px 0 0;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--shelf-ink-2);
+
+  &.expired {
+    color: var(--ion-color-danger-shade);
+  }
+}
+
+ion-list {
+  padding-top: 0;
+}
+
+h3 {
+  font-weight: 500;
+}
+
+.summary,
+.hint {
+  color: var(--shelf-ink-2);
+  font-size: 0.875rem;
+}
+
+.hint {
+  padding-right: 88px;
+  padding-bottom: 88px;
+}
+
+.expiry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.8125rem;
+  padding: 6px 8px;
+  white-space: nowrap;
+}
+
+.empty {
+  max-width: 32rem;
+  margin: 10vh auto 0;
+  text-align: center;
+
+  ion-button {
+    display: block;
+    margin: 8px auto;
+    max-width: 18rem;
+  }
+}

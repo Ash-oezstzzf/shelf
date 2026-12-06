@@ -1,0 +1,8 @@
+.page-title { font-size: inherit; font-weight: inherit; margin: 0; }
+.section-title { font-size: 1rem; font-weight: 600; margin: 24px 16px 4px; }
+.section-title.flush { margin-left: 0; margin-right: 0; }
+.note { color: var(--shelf-ink-2); font-size: 0.875rem; margin: 8px 0; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 8px; }
+.about { padding-bottom: 32px; }
+.about p { font-size: 0.875rem; }
+.about a { color: var(--ion-color-primary); text-decoration: underline; }
