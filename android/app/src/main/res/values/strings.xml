@@ -4,4 +4,8 @@
     <string name="title_activity_main">Shelf</string>
     <string name="package_name">io.github.ashoezstzzf.shelf</string>
     <string name="custom_url_scheme">io.github.ashoezstzzf.shelf</string>
+    <string name="shortcut_scan_short">Scan barcode</string>
+    <string name="shortcut_scan_long">Scan a barcode to add an item</string>
+    <string name="shortcut_add_short">Add item</string>
+    <string name="shortcut_add_long">Add an item by hand</string>
 </resources>

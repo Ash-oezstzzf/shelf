@@ -9,9 +9,10 @@ import {
 import { addIcons } from 'ionicons';
 import { barcodeOutline, close, remove, add } from 'ionicons/icons';
 import { addDays, daysUntil } from '../../core/dates';
-import { Outcome } from '../../core/models';
+import { NutriScore, Outcome } from '../../core/models';
 import { PantryStore } from '../../core/pantry.store';
 import { LookupResult, ProductLookupService } from '../../core/product-lookup.service';
+import { NutriScoreComponent } from '../../shared/nutri-score.component';
 import { ScannerComponent } from '../../shared/scanner.component';
 import { I18nService } from '../../i18n/i18n.service';
 
@@ -22,7 +23,7 @@ const QUICK = [3, 7, 14, 30, 182];
   selector: 'app-item-editor',
   imports: [
     ReactiveFormsModule, IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonButton, IonContent, IonList,
-    IonItem, IonInput, IonChip, IonIcon, IonModal, IonSpinner, IonThumbnail, ScannerComponent,
+    IonItem, IonInput, IonChip, IonIcon, IonModal, IonSpinner, IonThumbnail, ScannerComponent, NutriScoreComponent,
   ],
   templateUrl: './item-editor.page.html',
   styleUrl: './item-editor.page.scss',
@@ -39,13 +40,16 @@ export class ItemEditorPage implements OnInit {
   private readonly router = inject(Router);
   private readonly alerts = inject(AlertController);
   private readonly toasts = inject(ToastController);
-  protected readonly m = inject(I18nService).m;
+  private readonly i18n = inject(I18nService);
+  protected readonly m = this.i18n.m;
 
   protected readonly quick = QUICK;
   protected readonly scannerOpen = signal(false);
   protected readonly lookingUp = signal(false);
   protected readonly lookupMessage = signal('');
   protected readonly imageUrl = signal<string | undefined>(undefined);
+  protected readonly nutriScore = signal<NutriScore | undefined>(undefined);
+  protected readonly allergens = signal<string[]>([]);
   protected readonly submitted = signal(false);
   protected readonly isEdit = computed(() => !!this.id());
 
@@ -84,6 +88,8 @@ export class ItemEditorPage implements OnInit {
         expiry: item.expiry,
       });
       this.imageUrl.set(item.imageUrl);
+      this.nutriScore.set(item.nutriScore);
+      this.allergens.set(item.allergens ?? []);
     } else if (this.scan()) {
       this.scannerOpen.set(true);
     }
@@ -124,12 +130,14 @@ export class ItemEditorPage implements OnInit {
     if (!code) return;
     this.lookingUp.set(true);
     this.lookupMessage.set(this.m().editor.lookingUp);
-    const result: LookupResult = await this.lookupService.lookup(code);
+    const result: LookupResult = await this.lookupService.lookup(code, this.i18n.lang());
     this.lookingUp.set(false);
     switch (result.kind) {
       case 'found':
         this.form.patchValue({ name: result.product.name, brand: result.product.brand ?? '' });
         this.imageUrl.set(result.product.imageUrl);
+        this.nutriScore.set(result.product.nutriScore);
+        this.allergens.set(result.product.allergens ?? []);
         this.lookupMessage.set(this.m().editor.found(result.product.name));
         break;
       case 'not-found':
@@ -150,7 +158,7 @@ export class ItemEditorPage implements OnInit {
       return;
     }
     const v = this.form.getRawValue();
-    const data = { ...v, quantity: Number(v.quantity), imageUrl: this.imageUrl() };
+    const data = { ...v, quantity: Number(v.quantity), imageUrl: this.imageUrl(), nutriScore: this.nutriScore(), allergens: this.allergens() };
     const id = this.id();
     if (id) await this.store.update(id, data);
     else await this.store.add(data);
@@ -184,6 +192,10 @@ export class ItemEditorPage implements OnInit {
     await this.store.remove(id);
     await this.toast(this.m().editor.deleted);
     this.close();
+  }
+
+  protected allergenName(key: string): string {
+    return this.m().allergens[key] ?? key.replace(/-/g, ' ');
   }
 
   private close(): void {

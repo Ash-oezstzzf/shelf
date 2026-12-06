@@ -14,14 +14,14 @@ test('README screenshots', async ({ page }) => {
   await page.goto('./tabs/settings');
   await page.getByRole('button', { name: 'Add sample items' }).click();
   await page.getByRole('tab', { name: 'Pantry' }).click();
-  await page.waitForTimeout(800);
+  await page.waitForTimeout(2500); // let the toast go
   await page.screenshot({ path: 'docs/pantry.png' });
   await page.getByRole('button', { name: /Use soon/ }).first().click();
   await page.waitForTimeout(300);
   await page.screenshot({ path: 'docs/pantry-filtered.png' });
   await page.getByRole('button', { name: 'Show all' }).click();
 
-  await page.locator('ion-item').filter({ hasText: 'Whole milk' }).click();
+  await page.locator('ion-item').filter({ hasText: 'Greek yogurt' }).click();
   await page.waitForTimeout(800);
   await page.screenshot({ path: 'docs/edit.png' });
   await page.goBack();

@@ -11,13 +11,14 @@ import { ExpiryStatus, parseIsoDay } from '../../core/dates';
 import { Outcome } from '../../core/models';
 import { ItemView, PantryStore } from '../../core/pantry.store';
 import { SampleDataService } from '../../core/sample-data.service';
+import { NutriScoreComponent } from '../../shared/nutri-score.component';
 import { I18nService } from '../../i18n/i18n.service';
 
 @Component({
   selector: 'app-pantry',
   imports: [
     RouterLink, IonRouterLink, IonHeader, IonToolbar, IonTitle, IonButtons, IonButton, IonIcon, IonContent, IonList, IonItemSliding, IonItem, IonLabel, IonBadge, IonItemOptions, IonItemOption, IonFab,
-    IonFabButton, IonText,
+    IonFabButton, IonText, NutriScoreComponent,
   ],
   templateUrl: './pantry.page.html',
   styleUrl: './pantry.page.scss',

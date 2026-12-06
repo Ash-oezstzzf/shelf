@@ -103,6 +103,7 @@
                       <p>
                         @if (item.brand) { {{ item.brand }} · }
                         {{ m().pantry.qty(item.quantity) }}
+                        @if (item.nutriScore) { <app-nutri-score class="ns" [grade]="item.nutriScore" /> }
                       </p>
                     </ion-label>
                     <ion-badge slot="end" [color]="badgeColor(item)" class="expiry">

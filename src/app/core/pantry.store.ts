@@ -137,6 +137,16 @@ export class PantryStore {
     this.history.set([]);
   }
 
+  /** Replaces all items and history, e.g. from a backup. */
+  async replaceAll(items: PantryItem[], history: HistoryEntry[]): Promise<void> {
+    await Promise.all([this.repo.clear('items'), this.repo.clear('history')]);
+    for (const item of items) await this.repo.put('items', item);
+    for (const entry of history) await this.repo.put('history', entry);
+    this.items.set([...items]);
+    this.history.set([...history].sort((a, b) => a.date.localeCompare(b.date)));
+    void this.syncReminders();
+  }
+
   syncReminders(): Promise<number> {
     const s = this.settingsService.settings();
     return this.notifications.sync(this.items(), s.reminders, s.reminderDays, s.reminderHour, this.i18n.m().reminder);
@@ -151,5 +161,7 @@ function clean(input: NewItem): NewItem {
     quantity: Math.max(1, Math.round(input.quantity)),
     expiry: input.expiry,
     imageUrl: input.imageUrl || undefined,
+    nutriScore: input.nutriScore || undefined,
+    allergens: input.allergens?.length ? [...input.allergens] : undefined,
   };
 }

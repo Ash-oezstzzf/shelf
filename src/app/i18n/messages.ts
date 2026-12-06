@@ -14,6 +14,30 @@ export const en = {
   },
   markedAs: (name: string, outcome: Outcome) => `${name} marked as ${en.outcome[outcome]}.`,
   common: { cancel: 'Cancel', back: 'Back', used: 'Used', wasted: 'Wasted', item: 'Item' },
+  facts: {
+    title: 'From Open Food Facts',
+    nutriScore: (grade: string) => `Nutri-Score ${grade.toUpperCase()}`,
+    contains: 'Contains',
+  },
+  /** The 14 EU allergens as Open Food Facts names them; others show their own name. */
+  allergens: {
+    gluten: 'Gluten', crustaceans: 'Crustaceans', eggs: 'Eggs', fish: 'Fish', peanuts: 'Peanuts', soybeans: 'Soy',
+    milk: 'Milk', nuts: 'Nuts', celery: 'Celery', mustard: 'Mustard', 'sesame-seeds': 'Sesame',
+    'sulphur-dioxide-and-sulphites': 'Sulphites', lupin: 'Lupin', molluscs: 'Molluscs',
+  } as Record<string, string>,
+  backup: {
+    note: 'Save a copy of your pantry and history to a file, for example before you change phones.',
+    save: 'Back up to a file',
+    restore: 'Restore from a file',
+    saved: 'Backup saved.',
+    failed: 'The backup could not be saved.',
+    invalid: 'This file is not a Shelf backup.',
+    restoreHeader: 'Replace what is on this device?',
+    restoreMessage: (items: number, history: number) =>
+      `The backup has ${items} ${items === 1 ? 'item' : 'items'} and ${history} used or wasted ${history === 1 ? 'entry' : 'entries'}. What is on this device now will be removed.`,
+    replace: 'Replace',
+    restored: 'Backup restored.',
+  },
   tabs: { pantry: 'Pantry', stats: 'Stats', settings: 'Settings' },
   pantry: {
     title: 'Pantry',
@@ -181,6 +205,29 @@ export const de: Messages = {
   },
   markedAs: (name, outcome) => `${name} als ${de.outcome[outcome]} markiert.`,
   common: { cancel: 'Abbrechen', back: 'Zurück', used: 'Verbraucht', wasted: 'Weggeworfen', item: 'Artikel' },
+  facts: {
+    title: 'Von Open Food Facts',
+    nutriScore: (grade) => `Nutri-Score ${grade.toUpperCase()}`,
+    contains: 'Enthält',
+  },
+  allergens: {
+    gluten: 'Gluten', crustaceans: 'Krebstiere', eggs: 'Eier', fish: 'Fisch', peanuts: 'Erdnüsse', soybeans: 'Soja',
+    milk: 'Milch', nuts: 'Schalenfrüchte', celery: 'Sellerie', mustard: 'Senf', 'sesame-seeds': 'Sesam',
+    'sulphur-dioxide-and-sulphites': 'Sulfite', lupin: 'Lupinen', molluscs: 'Weichtiere',
+  },
+  backup: {
+    note: 'Speichere eine Kopie von Vorrat und Verlauf in einer Datei, zum Beispiel bevor du das Handy wechselst.',
+    save: 'In Datei sichern',
+    restore: 'Aus Datei wiederherstellen',
+    saved: 'Sicherung gespeichert.',
+    failed: 'Die Sicherung konnte nicht gespeichert werden.',
+    invalid: 'Diese Datei ist keine Shelf-Sicherung.',
+    restoreHeader: 'Alles auf diesem Gerät ersetzen?',
+    restoreMessage: (items, history) =>
+      `Die Sicherung enthält ${items} Artikel und ${history} ${history === 1 ? 'Eintrag' : 'Einträge'} zu Verbrauchtem oder Weggeworfenem. Was jetzt auf diesem Gerät ist, wird entfernt.`,
+    replace: 'Ersetzen',
+    restored: 'Sicherung wiederhergestellt.',
+  },
   tabs: { pantry: 'Vorrat', stats: 'Statistik', settings: 'Einstellungen' },
   pantry: {
     title: 'Vorrat',

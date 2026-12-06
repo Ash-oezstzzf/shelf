@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { addDays } from './dates';
-import { HistoryEntry, newId } from './models';
+import { HistoryEntry, NewItem, newId } from './models';
 import { PantryRepository } from './pantry-repository';
 import { I18nService } from '../i18n/i18n.service';
 import { PantryStore } from './pantry.store';
@@ -16,12 +16,12 @@ export class SampleDataService {
     const today = this.store.today();
     const names = this.i18n.m().samples;
     const n = names.items;
-    const items = [
-      { name: n[0], brand: 'Dairy Farm', quantity: 2, expiry: addDays(today, -1) },
-      { name: n[1], quantity: 1, expiry: addDays(today, 1) },
+    const items: NewItem[] = [
+      { name: n[0], brand: 'Dairy Farm', quantity: 2, expiry: addDays(today, -1), nutriScore: 'b', allergens: ['milk'] },
+      { name: n[1], quantity: 1, expiry: addDays(today, 1), nutriScore: 'a' },
       { name: n[2], brand: 'Valley Fresh', quantity: 1, expiry: addDays(today, 3) },
-      { name: n[3], brand: 'Old Mill', quantity: 1, expiry: addDays(today, 12) },
-      { name: n[4], quantity: 1, expiry: addDays(today, 4) },
+      { name: n[3], brand: 'Old Mill', quantity: 1, expiry: addDays(today, 12), nutriScore: 'd', allergens: ['milk'] },
+      { name: n[4], quantity: 1, expiry: addDays(today, 4), nutriScore: 'a', allergens: ['gluten'] },
       { name: n[5], brand: 'Sunny Fields', quantity: 3, expiry: addDays(today, 240) },
       { name: n[6], quantity: 6, expiry: addDays(today, 9) },
     ];

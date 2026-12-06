@@ -13,10 +13,13 @@ Built with **Ionic 9 + Angular 22** (standalone components, signals, zoneless ch
 ## Features
 
 - **Barcode scan** with the camera (ZXing, in the WebView). The product name and brand come from [Open Food Facts](https://world.openfoodfacts.org). No camera? Type the number instead.
+- **Nutri-Score and allergens** from Open Food Facts, shown on the item and in the list.
 - **Manual add** with quantity and expiry date, plus quick choices (3 days, 1 week, 1 month …).
 - **Sorted by what expires first**, grouped into *Expired*, *Use soon* and *Later*.
 - **Local reminders** on Android, 3 days and 1 day before expiry by default (configurable).
 - **Used vs wasted** stats: totals, waste rate and a six-month chart with a table view.
+- **Back up and restore** to a JSON file: Android's own *Save to…* picker on the phone, a download in the browser.
+- **Launcher shortcuts**: long-press the app icon for *Scan barcode* or *Add item*.
 - **Works offline.** Everything is stored on the device in IndexedDB. No account, no sync, no tracking.
 - **Light and dark themes**, following the system or chosen by hand.
 - **English and German**, following the device language or chosen in Settings. Switching re-renders at once, no reload; reminders are rescheduled in the new language.
@@ -40,6 +43,8 @@ Built with **Ionic 9 + Angular 22** (standalone components, signals, zoneless ch
 
 **Being a good API citizen.** Open Food Facts asks apps to identify themselves. Browsers do not let JavaScript set `User-Agent`, so on Android the lookup goes through Capacitor's native HTTP with `Shelf/1.0 (open-source pantry tracker)`. Responses are parsed into a small typed result (`found`, `not-found`, `offline`, `error`), so the UI handles every case explicitly.
 
+**Native where it matters, without extra dependencies.** Launcher shortcuts and saving a backup file are handled by a small Capacitor plugin written for Shelf (`ShelfNativePlugin.java`, about 100 lines) instead of three third-party plugins. Saving uses Android's Storage Access Framework (`ACTION_CREATE_DOCUMENT`), so Shelf needs no storage permission. Restoring reads the file through a normal file input, then validates every field before anything is replaced; broken entries are skipped and a file that is not a Shelf backup is refused.
+
 **Zoneless Angular with signals.** One signal store holds items and history. Grouping, filters, totals and the chart are `computed` values, so there is no manual change detection and no zone.js in the bundle.
 
 **Dates are harder than they look.** Expiry works in calendar days, not timestamps, so "expires tomorrow" stays right across daylight-saving changes. Reminders get stable ids hashed from the item and day, so rescheduling replaces them instead of duplicating them. Android's limit on pending alarms is respected by capping how many are scheduled.
@@ -60,6 +65,8 @@ src/app/
     pantry-repository.ts      IndexedDB (idb) storage, in-memory fallback for tests and private mode
     product-lookup.service.ts Open Food Facts v2 lookup (native HTTP on Android, fetch on the web)
     reminders.ts              plans reminder times and stable notification ids
+    backup.ts                 backup file format and validation
+    native.ts                 typed bridge to ShelfNativePlugin (shortcuts, Save to…)
     notification.service.ts   schedules them with @capacitor/local-notifications
     settings.service.ts       theme, language and reminder settings
   i18n/                       typed English and German messages, language signal
@@ -104,4 +111,4 @@ GitHub Actions runs the unit tests, the production build, and the Playwright + a
 
 ## Data and licences
 
-Product data © Open Food Facts contributors, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Barcode reading by [ZXing](https://github.com/zxing-js/library) (Apache-2.0). Shelf itself is MIT licensed.
+Product data, including Nutri-Score grades and allergens, © Open Food Facts contributors, available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/). Barcode reading by [ZXing](https://github.com/zxing-js/library) (Apache-2.0). The Nutri-Score grade is shown as a text label, not the official logo. Shelf itself is MIT licensed.

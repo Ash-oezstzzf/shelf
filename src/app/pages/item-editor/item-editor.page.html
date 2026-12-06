@@ -55,6 +55,18 @@
       </ion-item>
     </ion-list>
 
+    @if (nutriScore() || allergens().length) {
+      <section class="facts card" aria-labelledby="facts-title">
+        <h2 id="facts-title" class="facts-title">{{ m().facts.title }}</h2>
+        @if (nutriScore(); as g) { <app-nutri-score [grade]="g" /> }
+        @if (allergens().length) {
+          <p class="allergens"><strong>{{ m().facts.contains }}:</strong>
+            @for (a of allergens(); track a; let last = $last) { {{ allergenName(a) }}{{ last ? '' : ', ' }} }
+          </p>
+        }
+      </section>
+    }
+
     <div class="quick ion-padding-horizontal" role="group" aria-labelledby="quick-label">
       <span id="quick-label" class="quick-label">{{ m().editor.expiresIn }}</span>
       @for (q of quick; track q; let i = $index) {

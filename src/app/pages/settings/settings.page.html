@@ -70,6 +70,12 @@
       <ion-button fill="outline" (click)="addSamples()">{{ m().settings.addSamples }}</ion-button>
       <ion-button fill="outline" color="danger" (click)="clearHistory()">{{ m().settings.clearHistory }}</ion-button>
     </div>
+    <p class="note ion-padding-horizontal">{{ m().backup.note }}</p>
+    <div class="ion-padding-horizontal buttons">
+      <ion-button fill="outline" (click)="saveBackup()">{{ m().backup.save }}</ion-button>
+      <ion-button fill="outline" (click)="chooseBackup()">{{ m().backup.restore }}</ion-button>
+      <input #restoreFile type="file" accept="application/json,.json" hidden tabindex="-1" aria-hidden="true" (change)="restoreBackup(restoreFile)" />
+    </div>
   </section>
 
   <section class="card section green about" aria-labelledby="about-title">

@@ -26,3 +26,25 @@ describe('Open Food Facts parsing', () => {
     expect(parseOffResponse('1', { status: 1, product: { brands: 'X' } })).toEqual({ kind: 'not-found' });
   });
 });
+
+describe('Open Food Facts nutrition facts', () => {
+  it('reads the Nutri-Score grade and allergen keys', () => {
+    const r = parseOffResponse('1', {
+      status: 1,
+      product: { product_name: 'Muesli', nutriscore_grade: 'B', allergens_tags: ['en:gluten', 'en:nuts', 'en:gluten', 'fr:lupin'] },
+    });
+    expect(r.kind === 'found' && r.product.nutriScore).toBe('b');
+    expect(r.kind === 'found' && r.product.allergens).toEqual(['gluten', 'nuts', 'lupin']);
+  });
+
+  it('ignores grades that are not A to E and empty allergen lists', () => {
+    const r = parseOffResponse('1', { status: 1, product: { product_name: 'Water', nutriscore_grade: 'not-applicable', allergens_tags: [] } });
+    expect(r.kind === 'found' && r.product.nutriScore).toBeUndefined();
+    expect(r.kind === 'found' && r.product.allergens).toBeUndefined();
+  });
+
+  it('prefers the German name when the app is in German', () => {
+    const r = parseOffResponse('1', { status: 1, product: { product_name: 'Lait', product_name_en: 'Milk', product_name_de: 'Milch' } }, 'de');
+    expect(r.kind === 'found' && r.product.name).toBe('Milch');
+  });
+});

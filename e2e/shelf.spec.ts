@@ -40,7 +40,9 @@ test('starts empty, adds an item by hand and lists it', async ({ page }) => {
 
 test('scanning by number looks the product up on Open Food Facts', async ({ page }) => {
   await page.route('https://world.openfoodfacts.org/api/v2/product/**', (route) =>
-    route.fulfill({ json: { status: 1, product: { product_name: 'Hazelnut spread', brands: 'Acme, Other' } } }),
+    route.fulfill({
+      json: { status: 1, product: { product_name: 'Hazelnut spread', brands: 'Acme, Other', nutriscore_grade: 'e', allergens_tags: ['en:nuts', 'en:milk'] } },
+    }),
   );
   await page.goto('./item/new?scan=1');
   await expect(page.getByRole('heading', { name: 'Scan a barcode' })).toBeVisible();
@@ -51,6 +53,35 @@ test('scanning by number looks the product up on Open Food Facts', async ({ page
   await expect(page.getByLabel('Name')).toHaveValue('Hazelnut spread');
   await expect(page.getByLabel('Brand (optional)')).toHaveValue('Acme');
   await expect(page.getByRole('status').filter({ hasText: 'Found' })).toBeVisible();
+  await expect(page.getByText('Nutri-Score E')).toBeVisible();
+  await expect(page.getByText('Contains: Nuts, Milk')).toBeVisible();
+  await axe(page);
+  await page.getByRole('button', { name: 'Add to shelf' }).click();
+  await expect(page.locator('ion-item').filter({ hasText: 'Hazelnut spread' }).getByText('Nutri-Score E')).toBeVisible();
+});
+
+test('backs up to a file and restores it', async ({ page }) => {
+  await page.goto('./tabs/settings');
+  await page.getByRole('button', { name: 'Add sample items' }).click();
+  const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Back up to a file' }).click()]);
+  expect(download.suggestedFilename()).toMatch(/^shelf-backup-\d{4}-\d{2}-\d{2}\.json$/);
+  const file = await download.path();
+
+  // Change things, then restore: the backup's seven items come back, the extra copies go.
+  await page.getByRole('button', { name: 'Add sample items' }).click();
+  await page.getByRole('tab', { name: 'Pantry' }).click();
+  await expect(page.locator('ion-item-sliding')).toHaveCount(14);
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.locator('input[type=file]').setInputFiles(file);
+  await expect(page.getByText('The backup has 7 items and 14 used or wasted entries.')).toBeVisible();
+  await page.getByRole('button', { name: 'Replace' }).click();
+  await expect(page.getByText('Backup restored.')).toBeVisible();
+  await page.getByRole('tab', { name: 'Pantry' }).click();
+  await expect(page.locator('ion-item-sliding')).toHaveCount(7);
+
+  await page.getByRole('tab', { name: 'Settings' }).click();
+  await page.locator('input[type=file]').setInputFiles({ name: 'notes.json', mimeType: 'application/json', buffer: Buffer.from('{"hello":1}') });
+  await expect(page.getByText('This file is not a Shelf backup.')).toBeVisible();
 });
 
 test('marks items used or wasted and shows them in the stats', async ({ page }) => {

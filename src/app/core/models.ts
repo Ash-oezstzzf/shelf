@@ -8,7 +8,13 @@ export interface PantryItem {
   expiry: string;
   addedAt: string;
   imageUrl?: string;
+  /** Nutri-Score grade from Open Food Facts. */
+  nutriScore?: NutriScore;
+  /** Allergen keys from Open Food Facts, e.g. `milk`, `gluten`. */
+  allergens?: string[];
 }
+
+export type NutriScore = 'a' | 'b' | 'c' | 'd' | 'e';
 
 export type Outcome = 'used' | 'wasted';
 

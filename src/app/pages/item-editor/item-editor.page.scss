@@ -48,3 +48,7 @@ ion-chip {
 .narrow {
   max-width: 760px;
 }
+
+.facts { margin: 0 16px 12px; padding: 12px 16px; }
+.facts-title { margin: 0 0 8px; font-size: 0.8125rem; font-weight: 600; color: var(--shelf-ink-2); }
+.allergens { margin: 8px 0 0; font-size: 0.875rem; }

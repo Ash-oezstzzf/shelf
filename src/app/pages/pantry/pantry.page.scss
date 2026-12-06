@@ -296,3 +296,5 @@ h3 {
 .steps li:nth-child(1) ion-icon { color: var(--shelf-series-used); }
 .steps li:nth-child(2) ion-icon { color: var(--shelf-series-wasted); }
 .steps li:nth-child(3) ion-icon { color: var(--ion-color-primary); }
+
+.ns { display: block; width: fit-content; margin-top: 4px; }

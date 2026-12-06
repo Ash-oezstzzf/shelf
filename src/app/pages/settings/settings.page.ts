@@ -1,10 +1,13 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, DOCUMENT, ElementRef, OnInit, inject, signal, viewChild } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import {
   AlertController, IonButton, IonIcon, IonCheckbox, IonContent, IonHeader, IonItem, IonList,
   IonRadio, IonRadioGroup, IonTitle, IonToggle, IonToolbar, ToastController,
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { colorPaletteOutline, informationCircleOutline, languageOutline, notificationsOutline, serverOutline } from 'ionicons/icons';
+import { backupFileName, makeBackup, parseBackup } from '../../core/backup';
+import { ShelfNative } from '../../core/native';
 import { NotificationService } from '../../core/notification.service';
 import { PantryStore } from '../../core/pantry.store';
 import { SampleDataService } from '../../core/sample-data.service';
@@ -32,6 +35,8 @@ export class SettingsPage implements OnInit {
 
   protected readonly dayOptions = [7, 3, 1, 0];
   protected readonly scheduled = signal<number | null>(null);
+  private readonly document = inject(DOCUMENT);
+  private readonly fileInput = viewChild.required<ElementRef<HTMLInputElement>>('restoreFile');
 
   constructor() {
     addIcons({ languageOutline, colorPaletteOutline, notificationsOutline, serverOutline, informationCircleOutline });
@@ -86,6 +91,51 @@ export class SettingsPage implements OnInit {
     if ((await alert.onDidDismiss()).role !== 'destructive') return;
     await this.store.clearHistory();
     await this.toast(this.m().settings.historyCleared);
+  }
+
+  protected async saveBackup(): Promise<void> {
+    const data = JSON.stringify(makeBackup(this.store.items(), this.store.history()), null, 2);
+    const name = backupFileName(this.store.today());
+    if (Capacitor.isNativePlatform()) {
+      try {
+        const { saved } = await ShelfNative.saveTextFile({ name, data });
+        if (saved) await this.toast(this.m().backup.saved);
+      } catch {
+        await this.toast(this.m().backup.failed);
+      }
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([data], { type: 'application/json' }));
+    const a = this.document.createElement('a');
+    a.href = url;
+    a.download = name;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  protected chooseBackup(): void {
+    this.fileInput().nativeElement.click();
+  }
+
+  protected async restoreBackup(input: HTMLInputElement): Promise<void> {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const parsed = file.size > 5_000_000 ? ({ ok: false } as const) : parseBackup(await file.text());
+    if (!parsed.ok) {
+      await this.toast(this.m().backup.invalid);
+      return;
+    }
+    const { items, history } = parsed.backup;
+    const alert = await this.alerts.create({
+      header: this.m().backup.restoreHeader,
+      message: this.m().backup.restoreMessage(items.length, history.length),
+      buttons: [{ text: this.m().common.cancel, role: 'cancel' }, { text: this.m().backup.replace, role: 'destructive' }],
+    });
+    await alert.present();
+    if ((await alert.onDidDismiss()).role !== 'destructive') return;
+    await this.store.replaceAll(items, history);
+    await this.toast(this.m().backup.restored);
   }
 
   private async toast(message: string): Promise<void> {
